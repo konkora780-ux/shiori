@@ -129,7 +129,7 @@ ol.plain,ul.plain{list-style:none;margin:0;padding:0}
 #pad .nav1 button:disabled{opacity:.35}
 #pad .nav1 #clr1{border-color:#c9d3e6;color:#18213a;font-size:16px}
 #cnt{font-size:24px;font-weight:700;min-width:5em;text-align:center;font-variant-numeric:tabular-nums}
-#strip{display:flex;gap:4px;overflow-x:auto;padding:8px 14px 0;justify-content:safe center}
+#strip{display:flex;flex:none;flex-wrap:wrap;gap:4px;max-height:96px;overflow-y:auto;padding:8px 14px 2px;justify-content:center}
 #strip b{flex:none;width:40px;height:40px;display:grid;place-items:center;border:2px solid #c9d3e6;border-radius:8px;background:#fff;color:#9aa6bd;font:600 22px "Klee One",serif;cursor:pointer}
 #strip b.done{background:#dceaff;color:#18213a}
 #strip b.now{border-color:#e8455a;border-width:3px}
@@ -247,7 +247,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d)return;try{const t=d.
    ・VERSION の日付を変えると、メニュー画面の下に表示され、更新が届いたか確認できます
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
-const UPDATED='2026/11/30 19:20';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/11/30 19:30';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -718,7 +718,7 @@ function speak(sec){try{const cl=sec.cloneNode(true);$$('rt,button',cl).forEach(
   const tb=$('#pad .tools').offsetHeight,nb=one?$('#nav').offsetHeight+$('#strip').offsetHeight+16:0;
   const W=innerWidth-32,H=innerHeight-tb-nb-40;const cw=$('#cvw'),pg=$('#pg');
   if(one){G=gridOf(gt);chars=[];[...G.html.matchAll(/<i>(.*?)<\/i>/g)].forEach((m,i)=>{if(m[1])chars.push({i,ch:m[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")});});
-   const S=Math.max(120,Math.min(W,H));sizeCanvas(S,S);
+   buildStrip();const H2=innerHeight-tb-$('#nav').offsetHeight-$('#strip').offsetHeight-56;const S=Math.max(120,Math.min(W,H2));sizeCanvas(S,S);
    cw.style.backgroundImage='linear-gradient(to right,transparent calc(50% - 1px),#dfe7f3 calc(50% - 1px),#dfe7f3 calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to bottom,transparent calc(50% - 1px),#dfe7f3 calc(50% - 1px),#dfe7f3 calc(50% + 1px),transparent calc(50% + 1px))';
    pg.className='';pg.innerHTML='';
    const saved=await iget('hs:'+k);cs=chars.map((_,j)=>Array.isArray(saved)&&Array.isArray(saved[j])?saved[j]:[]);
