@@ -290,6 +290,15 @@ body.tmode .kzin{display:none}
 .omchk{margin:0!important;min-width:120px}.omsum{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.omsum div{flex:1;min-width:150px;border-radius:14px;background:#fff4e8;padding:10px 14px;font-weight:700}.omsum b{display:block;font-size:26px;color:#c0392b}
 @media (max-width:640px){.om{grid-template-columns:84px 1fr}.omimg{width:84px;height:84px}.omchk{grid-column:1/-1}.tile.wide small{display:none}}
 .ompin{display:flex;align-items:center;gap:6px;font-size:18px}.ompin input{width:130px;font:inherit;font-size:22px;font-weight:800;color:#c0392b;padding:4px 8px;border:2px solid #5b3fd6;border-radius:10px;text-align:right}
+.bigph img{display:block;width:100%;height:auto;border-radius:12px;border:2px solid var(--line);margin:6px 0}.bigph:empty{display:none}
+.grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.gbox{border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:#f7f9fd}.gbox b{display:block;color:#0b84b5;margin-bottom:4px}
+.zhd{background:#ffe066;border-radius:8px;padding:0 10px}.zs{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}.zg{border:3px solid #3b5bdb;border-radius:14px;overflow:hidden;min-width:260px}
+.zr{display:flex}.zr+.zr{border-top:2px solid #c9d3f5}.zc{flex:1;padding:12px 10px;text-align:center;font-size:20px;font-weight:700;min-width:120px}.zc+.zc{border-left:2px solid #c9d3f5}.zw{font-weight:400;font-size:17px;color:#4d5672}
+.zrule{font-size:19px;line-height:1.9;padding-left:1.2em}
+.hinfo{border:3px solid #8a5a2b;border-radius:14px;padding:10px 14px;margin-bottom:14px}.hinfo b{font-size:22px}.hnote{display:inline-block;margin:8px 0 0;background:#fff3bf;border:2px solid #e8455a;border-radius:8px;padding:2px 10px;font-weight:700}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.room{border:2px solid #e3c79b;background:#fff8ec;border-radius:14px;padding:8px 12px 12px;font-size:19px;text-align:center}.rno{display:inline-block;font-size:24px;font-weight:800;border:2px solid #8a5a2b;background:#fff;border-radius:10px;padding:0 18px;margin-bottom:6px}
+.omused{align-self:flex-start;margin-top:4px;background:#2f9e44;color:#fff;border-radius:8px;padding:0 10px;font-weight:700;font-size:15px}.om{grid-template-columns:120px 1fr}
+.kzpick{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;padding:6px 8px;border:2px dashed #e07a1f;border-radius:10px;background:#fff8f0;color:#18213a}
 </style>
 
 <div id="app"></div>
@@ -345,19 +354,68 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/01 07:56';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/01 08:04';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
    ・行く場所・連絡先は、空行（何も書かない行）で区切ります */
 const DEF={
-omiyage:`海遊館《かいゆうかん》／海遊館《かいゆうかん》プレーンクッキー／おばあちゃん／843
-海遊館《かいゆうかん》／3連《れん》キャストキーホルダー（ジンベイザメ）／自分《じぶん》／660
-USJ／ハテナブロック ライスクラッカー／お母《かあ》さん／2400
-USJ／チョコクランチ（缶《かん》）／お父《とう》さん／2800
-USJ／マリオ ぬいぐるみハット／自分《じぶん》／4300
-USJ／マリオ グローブ／自分《じぶん》／2700
-USJ／マリオ ぬいぐるみ（Sサイズ）／自分《じぶん》／3500`,
+usj:`10:00 入園《にゅうえん》
+名探偵《めいたんてい》コナン4Dxへ 移動《いどう》・入場《にゅうじょう》
+① 名探偵《めいたんてい》コナン4Dx 鑑賞《かんしょう》
+11:00 ニューヨーク・エリアへ 移動《いどう》
+② 黄色《きいろ》い車《くるま》で 写真《しゃしん》撮影《さつえい》
+サンフランシスコ・エリアへ 移動《いどう》
+③ でこぼこの壁《かべ》・コカコーラの前《まえ》で 写真《しゃしん》撮影《さつえい》
+11:30 ④ ザ・フライングダイナソーで ゲストサポートパス登録《とうろく》
+アミティ・ビレッジへ 移動《いどう》
+⑤ ジョーズの前《まえ》で 写真《しゃしん》撮影《さつえい》・散策《さんさく》
+12:00 昼食《ちゅうしょく》
+13:30 ⑥ ザ・フライングダイナソー 利用《りよう》
+ワンダーランドへ 移動《いどう》
+⑦ ハローキティの ハートで 写真《しゃしん》撮影《さつえい》
+14:30 ⑧ ハリウッド・ドリーム・ザ・ライドで ゲストサポートパス登録《とうろく》
+16:30 ⑨ ハリウッド・ドリーム・ザ・ライド 利用《りよう》
+17:00 ⑩ ユニバーサル・スタジオ・ストアで お土産《みやげ》購入《こうにゅう》
+18:00 ⑪ 集合《しゅうごう》`,
+usjm:`名探偵《めいたんてい》コナン4Dxの ショーを みる
+黄色《きいろ》い車《くるま》の前《まえ》で 写真《しゃしん》を とる
+仲良《なかよ》しショットを とる
+コカコーラの前《まえ》で 写真《しゃしん》を とる
+ジョーズの前《まえ》で 写真《しゃしん》を とる
+ザ・フライングダイナソーに 乗《の》る
+ザ・フライングダイナソーに 乗《の》っている人《ひと》の 写真《しゃしん》を とる
+ハートの前《まえ》で 写真《しゃしん》を とる
+マリオカートに 乗《の》る
+ハリウッド・ドリーム・ザ・ライドに 乗《の》る
+お土産《みやげ》を 買《か》う`,
+usjg:`■ザ・フライングダイナソーに 乗《の》る人《ひと》
+（名前《なまえ》は 先生《せんせい》モードで 入《い》れます）
+■休憩《きゅうけい》
+（名前《なまえ》は 先生《せんせい》モードで 入《い》れます）
+■ハリウッド・ドリーム・ザ・ライドに 乗《の》る人《ひと》
+（名前《なまえ》は 先生《せんせい》モードで 入《い》れます）
+■休憩《きゅうけい》
+（名前《なまえ》は 先生《せんせい》モードで 入《い》れます）`,
+zaseki:`■行《い》き
+（名前《なまえ》は 先生《せんせい》モードで 入《い》れます）
+■帰《かえ》り
+（名前《なまえ》は 先生《せんせい》モードで 入《い》れます）`,
+zasekirule:`ＣＡさんのお話《はなし》をよく聞《き》きましょう。
+指示《しじ》があるまでシートベルトはつけたままにしましょう。
+他《ほか》のお客《きゃく》さんの迷惑《めいわく》にならないようマナーを守《まも》りましょう。`,
+heyainfo:`ハートンホテル西梅田《にしうめだ》
+大阪府《おおさかふ》大阪市《おおさかし》北区《きたく》梅田《うめだ》３-３-５５
+※泊《と》まる部屋《へや》は ６階《かい》です。`,
+heya:`■６１１
+（名前《なまえ》は 先生《せんせい》モードで 入《い》れます）`,
+omiyage:`海遊館《かいゆうかん》／海遊館《かいゆうかん》プレーンクッキー／おばあちゃん
+海遊館《かいゆうかん》／3連《れん》キャストキーホルダー（ジンベイザメ）／自分《じぶん》
+USJ／ハテナブロック ライスクラッカー／お母《かあ》さん
+USJ／チョコクランチ（缶《かん》）／お父《とう》さん
+USJ／マリオ ぬいぐるみハット／自分《じぶん》
+USJ／マリオ グローブ／自分《じぶん》
+USJ／マリオ ぬいぐるみ（Sサイズ）／自分《じぶん》`,
 hyoushi:`令和《れいわ》８年度《ねんど》　釜石《かまいし》祥雲《しょううん》支援《しえん》学校《がっこう》高等部《こうとうぶ》　修学《しゅうがく》旅行《りょこう》
 大阪府《おおさかふ》
 12月《がつ》｜8日《ようか》〜11日《にち》`,
@@ -441,43 +499,38 @@ mokuhyo:`①大阪《おおさか》の文化《ぶんか》や風土《ふう�
 ④グループで協力《きょうりょく》しながら見学先《けんがくさき》について調《しら》べる学習《がくしゅう》をとおして、協調性《きょうちょうせい》や主体性《しゅたいせい》を培《つちか》う。`,
 basho:`梅田《うめだ》スカイビル
 大阪府《おおさかふ》大阪市《おおさかし》北区《きたく》大淀《おおよど》中《なか》１-１-８８
-４０階《かい》建《だ》てのビル。
-屋上《おくじょう》の空中《くうちゅう》庭園《ていえん》展望台《てんぼうだい》から大阪《おおさか》の街並《まちな》みを眺《なが》めることができる。
-展望台《てんぼうだい》は地上《ちじょう》約《やく》１７３メートル。
+４０階《かい》建《だ》てのビル（高《たか》さ約《やく》１７３ｍ）で、屋上《おくじょう》の空中《くうちゅう》庭園《ていえん》展望台《てんぼうだい》から大阪《おおさか》の街並《まちな》みを眺《なが》めることができる。
+１２月《がつ》は高《たか》さ約《やく》２５ｍのクリスマスツリー展示中《てんじちゅう》！
 ミッション：空中《くうちゅう》庭園《ていえん》から 見《み》えた 大阪《おおさか》の まちの しゃしんを とろう
 
 海遊館《かいゆうかん》
 大阪府《おおさかふ》大阪市《おおさかし》港区《みなとく》海岸通《かいがんどおり》1-1-10
-約《やく》６２０種《しゅ》30,000点《てん》の生《い》き物《もの》が展示《てんじ》されている。
-巨大《きょだい》な「太平洋《たいへいよう》」水槽《すいそう》には、世界《せかい》最大級《さいだいきゅう》の魚《さかな》であるジンベエザメが２頭《とう》泳《およ》いでいる。
+約《やく》６２０種《しゅ》、約《やく》３０,０００点《てん》の生《い》き物《もの》が展示《てんじ》されている。大《おお》きなジンベエザメが有名《ゆうめい》。
+１２月《がつ》より９年《ねん》ぶりにラッコの展示《てんじ》が開始《かいし》！
 ミッション：ジンベエザメの しゃしんを とろう
 
 天保山《てんぽうざん》マーケットプレース
 大阪府《おおさかふ》大阪市《おおさかし》港区《みなとく》海岸通《かいがんどおり》1-1-10
-海遊館《かいゆうかん》のとなりにあるショッピングモール。
-お店《みせ》やレストランがたくさんある。
-大《おお》きな観覧車《かんらんしゃ》がある。
+食事《しょくじ》やショッピングを楽《たの》しめる総合《そうごう》レジャースポット。
+高《たか》さ約《やく》１１３ｍからの景色《けしき》を楽《たの》しむことができる世界《せかい》最大級《さいだいきゅう》の観覧車《かんらんしゃ》に乗《の》れます！
 ミッション：かんらんしゃの しゃしんを とろう
 
 道頓堀《どうとんぼり》
 大阪府《おおさかふ》大阪市《おおさかし》中央区《ちゅうおうく》道頓堀《どうとんぼり》
-たこ焼《や》きやお好《この》み焼《や》きなど、大阪《おおさか》の食《た》べ物《もの》のお店《みせ》が多《おお》い町《まち》。
-グリコの大《おお》きな看板《かんばん》が有名《ゆうめい》。
-川《かわ》ぞいを歩《ある》いて見《み》て回《まわ》ることができる。
+大阪《おおさか》らしさを楽《たの》しめる商店街《しょうてんがい》。
+たこ焼《や》き、お好《この》み焼《や》き、串《くし》かつなどの大阪《おおさか》で有名《ゆうめい》なものを食《た》べることができる。立《た》ち並《なら》ぶ巨大《きょだい》看板《かんばん》を眺《なが》めることも楽《たの》しい！
 ミッション：どうとんぼりの 大《おお》きな かんばんの しゃしんを とろう
 
 ユニバーサル・スタジオ・ジャパン
 大阪府《おおさかふ》大阪市《おおさかし》此花区《このはなく》桜島《さくらじま》２-1-33
-映画《えいが》やゲームの世界《せかい》を楽《たの》しめるテーマパーク。
-「スーパー・ニンテンドー・ワールド」でマリオの世界《せかい》を体験《たいけん》できる。
-アトラクションやお土産《みやげ》のお店《みせ》がたくさんある。
+世界的《せかいてき》人気《にんき》のテーマパーク。
+映画《えいが》やゲームの世界《せかい》を再現《さいげん》したエリアがあり、様々《さまざま》なアトラクションやショーを楽《たの》しむことができる。
 ミッション：いちばん たのしかった ところの しゃしんを とろう
 
 大阪《おおさか》ステーションシティ
 大阪府《おおさかふ》大阪市《おおさかし》北区《きたく》梅田《うめだ》3-1-3
-JR大阪駅《おおさかえき》にある大《おお》きな駅《えき》ビル。
-お店《みせ》やレストランがたくさんある。
-お土産《みやげ》を買《か》うことができる。
+大阪駅《おおさかえき》の上《うえ》にある複合《ふくごう》商業《しょうぎょう》施設《しせつ》。時空《とき》の広場《ひろば》から電車《でんしゃ》を眺《なが》めることができる。
+１２月《がつ》はトムとジェリーとコラボ中《ちゅう》！
 ミッション：かった おみやげの しゃしんを とろう`,
 mochimono:`■郵送《ゆうそう》するもの
 スーツケースまたはバッグ
@@ -561,7 +614,10 @@ basho:[['basho','行く場所（1行目：名前／2行目：住所／3行目か
 mochimono:[['mochimono','持ち物（1行に1つ。■ではじまる行＝見出し、／のあとはメモ）']],
 furikaeri:[['furi1','1日目の〇をつける項目（1行に1つ）'],['furi2','2日目'],['furi3','3日目'],['furi4','4日目']],
 kozukai:[],
-omiyage:[['omiyage','お土産（1行に1つ：買う場所／お土産の名前／だれに／ねだん（数字だけ））']],
+usj:[['usj','USJの回り方（「時刻 内容」。時刻のない行は 前の行の つづき）'],['usjm','ミッション（1行に1つ）'],['usjg','乗る人・休憩の グループ（■ではじまる行＝見出し、その下に名前）']],
+zaseki:[['zaseki','座席（■行き／■帰り の下に「左の席／右の席」を1行ずつ。「---」で 別の かたまり）'],['zasekirule','飛行機の 中の きまり（1行に1つ）']],
+heya:[['heyainfo','ホテル（1行目：名前／2行目：住所／3行目から：お知らせ）'],['heya','部屋割り（■部屋番号、その下に 名前）']],
+omiyage:[['omiyage','お土産（1行に1つ：買う場所／お土産の名前／だれに）']],
 shiki:[['shiki1','出発式（1行目：題名／2行目：司会：名前／あとは「項目／名前」）'],['shiki2','帰校式']],
 renraku:[['renraku','緊急連絡先（■エリア名、そのあと「名前／住所／電話番号」。エリアの間は空行）']]
 };
@@ -586,6 +642,9 @@ function loadContent(){
 
 /* ---------- icons ---------- */
 const IC={
+globe:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><circle cx="20" cy="20" r="15"/><path d="M5 20h30M20 5c-6 8-6 22 0 30M20 5c6 8 6 22 0 30M8 12h24M8 28h24"/></svg>',
+plane:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M20 4c2 0 3 2 3 5v8l13 7v4l-13-3v7l4 3v3l-7-2-7 2v-3l4-3v-7L4 28v-4l13-7V9c0-3 1-5 3-5z"/></svg>',
+bed:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M4 10v24M4 26h32v8M36 26v-6a4 4 0 0 0-4-4H18v10"/><circle cx="11" cy="20" r="3.5"/></svg>',
 gift:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="5" y="15" width="30" height="8" rx="2"/><path d="M8 23v12h24V23M20 15v20M20 15c-3-6-10-7-10-2s7 2 10 2c3 0 10 3 10-2s-7-4-10 2"/></svg>',
  cover:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M8 5h20l6 6v24H8z"/><path d="M14 18h14M14 25h14"/></svg>',
  rule:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M20 4l13 6v9c0 9-6 15-13 17C13 34 7 28 7 19v-9z"/><path d="M14 20l5 5 8-9"/></svg>',
@@ -604,6 +663,9 @@ const PAGES=[
  ['kimari','きまり・目標《もくひょう》','rule','#0f9d8a'],
  ['nittei','日程《にってい》','cal','#e8455a'],
  ['basho','行《い》く場所《ばしょ》','pin','#7a4fd6'],
+ ['usj','USJの回《まわ》り方《かた》','globe','#0b84b5'],
+ ['zaseki','飛行機《ひこうき》の座席《ざせき》','plane','#3b5bdb'],
+ ['heya','ホテルの部屋割《へやわ》り','bed','#8a5a2b'],
  ['mochimono','持《も》ち物《もの》','bag','#ffc21a',1],
  ['furikaeri','振《ふ》り返《かえ》り','star','#f0732a'],
  ['kozukai','こづかい帳《ちょう》','yen','#2f9e44'],
@@ -662,15 +724,32 @@ V.basho=()=>stampHTML()+PLACES.map((p,i)=>`<div class="sec panel"><h3>${R(p[0])}
 const mmAdd=h=>S.t?`<div class="mmadd"><input data-maddin="${h}" placeholder="持ち物を 入力（／のあとは メモ）" aria-label="追加する持ち物"><button data-madd="${h}">＋ 追加</button></div>`:'';
 
 function omiList(){return lns(TXT('omiyage')).map(x=>{const a=x.split('／');return {at:a[0]||'',name:a[1]||'',who:a[2]||'',price:+String(a[3]||'').replace(/[^0-9]/g,'')||0,k:'om_'+(a[1]||'').replace(/《[^》]*》|[\s"'<>&]/g,'')};});}
-V.omiyage=()=>{const L=omiList();const sum=L.reduce((t,o)=>t+o.price,0),got=L.filter(o=>S.c[o.k]).reduce((t,o)=>t+o.price,0);
- return `<div class="sec"><h3>${R('買《か》う 予定《よてい》の お土産《みやげ》')}</h3><p>${R('買《か》えたら「かった」を おそう。')}</p>
- ${S.t?`<p class="mmnote">先生モード：ねだんは 数字を 打ちかえると 合計・のこりも 自動で かわります。お土産ごとに「写真を えらぶ」で 写真を 入れられます（この iPad の中だけに 保存）。名前などは 上の「編集する」で かえられます。</p>`:''}
- <div class="omi">${L.map((o,i)=>`<div class="om ${S.c[o.k]?'got':''}"><div class="omimg" data-omimg="${esc(o.k)}">${IC.gift}</div>
-  <div class="ombody"><span class="omat">${R(o.at)}</span><b class="omname">${R(o.name)}</b><span class="omwho">${R('だれに')}：${R(o.who)}</span>${S.t?`<label class="omp ompin">ねだん <input type="number" inputmode="numeric" min="0" step="1" value="${o.price}" data-omprice="${i}" aria-label="${esc(o.name.replace(/《[^》]*》/g,''))}の ねだん"> 円</label>`:`<span class="omp">${yen(o.price)}</span>`}
-  ${S.t?PH(o.k,'写真を えらぶ'):''}</div>
-  <button class="chk omchk" data-c="${esc(o.k)}" aria-pressed="${!!S.c[o.k]}"><span class="box">${S.c[o.k]?'✓':''}</span><span>かった</span></button></div>`).join('')}</div>
- <div class="omsum"><div>${R('合計《ごうけい》')}<b>${yen(sum)}</b></div><div>${R('かった ぶん')}<b>${yen(got)}</b></div><div>${R('のこり')}<b>${yen(sum-got)}</b></div></div></div>`;};
+const omPlain=t=>String(t||'').replace(/｜/g,'').replace(/《[^》]*》/g,'');
+function omUsed(name){const n=omPlain(name);const d=[];for(let x=1;x<=4;x++)for(let r=0;r<kzN(x);r++)if(S.f[`kz${x}_${r}_n`]===n&&!d.includes(x))d.push(x);return d;}
+V.omiyage=()=>{const L=omiList();
+ return `<div class="sec"><h3>${R('買《か》う 予定《よてい》の お土産《みやげ》')}</h3><p>${R('買《か》ったら、こづかい帳《ちょう》の「お土産《みやげ》から えらぶ」で えらぼう。')}</p>
+ ${S.t?`<p class="mmnote">先生モード：お土産ごとに「写真を えらぶ」で 写真を 入れられます（この iPad の中だけに 保存）。名前などは 上の「編集する」で かえられます。</p>`:''}
+ <div class="omi">${L.map((o,i)=>{const u=omUsed(o.name);return `<div class="om ${u.length?'got':''}"><div class="omimg" data-omimg="${esc(o.k)}">${IC.gift}</div>
+  <div class="ombody"><span class="omat">${R(o.at)}</span><b class="omname">${R(o.name)}</b><span class="omwho">${R('だれに')}：${R(o.who)}</span>
+  ${u.length?`<span class="omused">✓ ${u.map(d=>d+'日目').join('・')}の ${R('こづかい帳《ちょう》に 入《い》れた')}</span>`:''}
+  ${S.t?PH(o.k,'写真を えらぶ'):''}</div></div>`;}).join('')}</div></div>`;};
 async function omiPhotos(){for(const el of $$('[data-omimg]')){const a=(await iget('ph:'+el.dataset.omimg))||[];if(a.length)el.innerHTML=`<img alt="" src="${a[0]}">`;else el.innerHTML=IC.gift;}}
+const tmRows=l=>l.map(x=>{const m=x.match(/^(\d{1,2}[:：]\d{2})\s*(.*)$/);return m?[m[1].replace('：',':'),m[2]]:['',x];});
+const heads=t=>{const G=[];for(const x of lns(t)){if(x.startsWith('■'))G.push([x.slice(1),[]]);else{if(!G.length)G.push(['',[]]);G[G.length-1][1].push(x);}}return G;};
+const bigPh=(k,lab)=>`<div class="bigph" data-bigph="${k}"></div>${S.t?`<div class="tonly"><p class="mmnote">${lab}（この iPad の中だけに 保存）</p>${PH(k,'写真を えらぶ')}</div>`:''}`;
+async function fillBig(){for(const el of $$('[data-bigph]')){const a=(await iget('ph:'+el.dataset.bigph))||[];el.innerHTML=a.map(s=>`<img alt="" src="${s}">`).join('');}}
+V.usj=()=>{const rows=tmRows(lns(TXT('usj')));const M=lns(TXT('usjm'));
+ return `<div class="sec"><h3>${R('USJの回《まわ》り方《かた》')}　${R('3日目《にちめ》')}</h3><div class="sched">${rows.map((r,i)=>{const k='us_'+i;return `<div class="tm">${r[0]}</div><div><div>${R(r[1])}</div></div><div><button class="done" data-c="${k}" aria-pressed="${!!S.c[k]}">できた</button></div>`;}).join('')}</div></div>
+ <div class="sec"><h3>${R('まわる 順番《じゅんばん》の 地図《ちず》')}</h3>${bigPh('usjmap','先生用：USJの 地図の 写真を 入れられます')}</div>
+ <div class="sec"><h3>${R('ミッション')} <span class="scount">${M.filter((m,i)=>S.c['um_'+i]).length} / ${M.length}</span></h3><p>${R('できたら ☑ を 入《い》れよう！')}</p><div class="mm">${M.map((m,i)=>{const k='um_'+i;return `<button class="chk" data-c="${k}" aria-pressed="${!!S.c[k]}"><span class="box">${S.c[k]?'✓':''}</span><span>${R(m)}</span></button>`;}).join('')}</div></div>
+ <div class="sec"><h3>${R('乗《の》る人《ひと》・休憩《きゅうけい》')}</h3><div class="grp">${heads(TXT('usjg')).map(([h,l])=>`<div class="gbox"><b>${R(h)}</b>${l.map(x=>`<div>${R(x)}</div>`).join('')}</div>`).join('')}</div></div>
+ <div class="sec">${HW('memo_usj',2.4,3,'メモ')}</div>`;};
+V.zaseki=()=>`${heads(TXT('zaseki')).map(([h,l])=>{const G=[[]];for(const x of l){if(/^-{3,}|^－{3,}|^ー{3,}/.test(x))G.push([]);else G[G.length-1].push(x);}
+ return `<div class="sec"><h3>${R('飛行機《ひこうき》の座席《ざせき》')}　<span class="zhd">${R(h)}</span></h3><div class="zs">${G.filter(g=>g.length).map(g=>`<div class="zg">${g.map(x=>{const c=x.split('／');return c.length>1?`<div class="zr">${c.map(y=>`<div class="zc">${R(y)}</div>`).join('')}</div>`:`<div class="zr"><div class="zc zw">${R(x)}</div></div>`;}).join('')}</div>`).join('')}</div></div>`;}).join('')}
+ <div class="sec"><h3>${R('飛行機《ひこうき》の 中《なか》の きまり')}</h3><ul class="zrule">${lns(TXT('zasekirule')).map(x=>`<li>${R(x)}</li>`).join('')}</ul></div>`;
+V.heya=()=>{const I=lns(TXT('heyainfo'));return `<div class="sec"><h3>${R('ホテルの部屋割《へやわ》り')}</h3><div class="hinfo"><b>${R(I[0]||'')}</b><div>${R(I[1]||'')}</div>${I.slice(2).map(x=>`<p class="hnote">${R(x)}</p>`).join('')}</div>
+ <div class="rooms">${heads(TXT('heya')).map(([h,l])=>`<div class="room"><div class="rno">${R(h)}</div>${l.map(x=>`<div>${R(x)}</div>`).join('')}</div>`).join('')}</div></div>
+ <div class="sec"><h3>${R('部屋《へや》の 図《ず》')}</h3>${bigPh('heyamap','先生用：部屋の 図の 写真を 入れられます')}</div>`;};
 V.mochimono=()=>{let out='',h=-1,first=true;
  for(const m of MOCHI){if(m.h!=null){if(!first)out+=mmAdd(h);h=m.li;out+=`<h3 style="margin:18px 0 8px">${R(m.h)}</h3>`;first=false;continue;}first=false;
   out+=`<div class="mmrow"><button class="chk" data-c="mm${m.i}" aria-pressed="${!!S.c['mm'+m.i]}" style="margin-bottom:8px"><span class="box">${S.c['mm'+m.i]?'✓':''}</span><span>${R(m.t)}${m.m?`<br><small style="color:var(--sub)">${R(m.m)}</small>`:''}</span></button>${S.t?`<button class="mmdel" data-mdel="${m.li}" aria-label="${esc(m.t)}を けす">×</button>`:''}</div>`;}
@@ -693,7 +772,7 @@ function kzCalc(){let bal=num(S.f.kz_start);const out={};for(let d=1;d<=4;d++){l
 V.kozukai=()=>{const c=kzCalc();return `<div class="sec panel"><h3>${R('もってきたお金《かね》')}</h3><div style="max-width:420px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz_start" value="${esc(S.f.kz_start||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW('kz_start',4,1,'','金額《きんがく》（数字《すうじ》）')}</div>円</div>
  <div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
  <div class="sec"><h3>${R('こづかい帳《ちょう》')}　${day}日目</h3><p>${R('レシートごとに 買《か》った物《もの》・食《た》べた物《もの》を 書《か》く。→ レシートを見《み》て、使《つか》ったお金《かね》を 書《か》く。→ 残《のこ》りは じどうで 計算《けいさん》します。')}</p>
- <div class="kzw"><table class="kz"><thead><tr><th>${R('品代《しなだい》')}</th><th>${R('支払《しはらい》金額《きんがく》')}</th><th>${R('残高《ざんだか》')}</th></tr></thead><tbody>${Array.from({length:kzN(day)},(_,r)=>`<tr><td>${HW(`kz${day}_${r}_n`,3.4,1,'','')}</td><td style="min-width:140px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz${day}_${r}_a" value="${esc(S.f[`kz${day}_${r}_a`]||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW(`kz${day}_${r}_a`,4,1,'','円')}</td><td class="n" data-b="${day}_${r}">${c[`${day}_${r}`]!=null?yen(c[`${day}_${r}`]):''}</td></tr>`).join('')}</tbody></table></div>
+ <div class="kzw"><table class="kz"><thead><tr><th>${R('品代《しなだい》')}</th><th>${R('支払《しはらい》金額《きんがく》')}</th><th>${R('残高《ざんだか》')}</th></tr></thead><tbody>${Array.from({length:kzN(day)},(_,r)=>`<tr><td>${HW(`kz${day}_${r}_n`,3.4,1,'','')}${omiList().length?`<select class="kzpick" data-kzpick="kz${day}_${r}_n" aria-label="お土産から えらぶ"><option value="">🎁 お土産から えらぶ</option>${omiList().map(o=>`<option value="${esc(omPlain(o.name))}">${esc(omPlain(o.name))}（${esc(omPlain(o.who))}）</option>`).join('')}</select>`:''}</td><td style="min-width:140px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz${day}_${r}_a" value="${esc(S.f[`kz${day}_${r}_a`]||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW(`kz${day}_${r}_a`,4,1,'','円')}</td><td class="n" data-b="${day}_${r}">${c[`${day}_${r}`]!=null?yen(c[`${day}_${r}`]):''}</td></tr>`).join('')}</tbody></table></div>
  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button data-kzadd style="border:2px solid var(--sky);background:var(--sky);color:#fff;border-radius:14px;padding:10px 20px;font-weight:700">${R('＋ 1行《ぎょう》 たす')}</button>${kzN(day)>1?`<button data-kzdel style="border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 16px;font-size:16px">${R('さいごの 行《ぎょう》を けす')}</button>`:''}</div>
  <div class="sum"><div>${R(day+'日目《にちめ》　小計《しょうけい》')}<br><b data-s>${yen(c['s'+day])}</b></div><div>${R('現時点《げんじてん》で残《のこ》っている金額《きんがく》')}<br><b data-r>${yen(c['b'+day])}</b></div></div>
  <p class="note">${R('※必《かなら》ず 財布《さいふ》に入《はい》っているお金《かね》と同《おな》じになるか チェックする。')}</p></div>
@@ -746,6 +825,13 @@ async function printBlocks(){loadContent();const B=[];const H=(t)=>`<h2 class="p
  for(let i=0;i<PLACES.length;i++){const p=PLACES[i];B.push(`<div class="pblk pplace"><h3>${R(p[0])}</h3><div class="psub">${R(p[1])}</div>${p[2].map(x=>`<div>・${R(x)}</div>`).join('')}<b>しらべたこと</b>${await pImg('pl'+i,110)}<b>しゃしん ミッション：${R(p[3]||'')}</b>${await pPh('pp'+i)}</div>`);}
  {let st='';let n=0;for(let i=0;i<PLACES.length;i++){const on=((await iget('ph:pp'+i))||[]).length>0;if(on)n++;st+=`<div class="pst ${on?'on':''}"><span>${on?'⭐':i+1}</span><b>${R(PLACES[i][0])}</b></div>`;}
  B.push(`<div class="pblk"><b>${R('ミッション スタンプ')}　${n} / ${PLACES.length}</b><div class="psts">${st}</div></div>`);}
+ B.push(BR,H('USJの回《まわ》り方《かた》　3日目《にちめ》'));{const rows=tmRows(lns(TXT('usj')));rows.forEach((r,i)=>B.push(`<div class="psc"><span class="ptm">${esc(r[0])}</span><span>${R(r[1])}</span><span class="pdone">${S.c['us_'+i]?'できた ✓':''}</span></div>`));
+  const M=lns(TXT('usjm'));B.push(`<div class="pblk"><b>${R('ミッション')}</b>${M.map((m,i)=>`<div>${S.c['um_'+i]?'☑':'☐'} ${R(m)}</div>`).join('')}</div>`);
+  B.push(`<div class="pblk">${heads(TXT('usjg')).map(([h,l])=>`<div><b>${R(h)}</b>　${l.map(R).join('　')}</div>`).join('')}</div>`);}
+ B.push(BR,H('飛行機《ひこうき》の座席《ざせき》'));for(const [h,l] of heads(TXT('zaseki')))B.push(`<div class="pblk"><b>${R(h)}</b>${l.filter(x=>!/^[-－ー]{3,}/.test(x)).map(x=>`<div>${x.split('／').map(R).join('　｜　')}</div>`).join('')}</div>`);
+ B.push(`<div class="pblk">${lns(TXT('zasekirule')).map(x=>`<div>・${R(x)}</div>`).join('')}</div>`);
+ {const I=lns(TXT('heyainfo'));B.push(H('ホテルの部屋割《へやわ》り'),`<div class="pblk"><b>${R(I[0]||'')}</b>　${R(I[1]||'')}${I.slice(2).map(x=>`<div>${R(x)}</div>`).join('')}</div>`);
+  B.push(`<div class="pblk">${heads(TXT('heya')).map(([h,l])=>`<div><b>${R(h)}</b>　${l.map(R).join('　')}</div>`).join('')}</div>`);}
  B.push(BR,H('持《も》ち物《もの》'),`<div>${MOCHI.map(m=>m.h!=null?`<h3 style="margin-top:10px">${R(m.h)}</h3>`:`<div class="psc"><span>${S.c['mm'+m.i]?'☑':'☐'}</span><span>${R(m.t)}</span><span class="psub">${R(m.m)}</span></div>`).join('')}</div>`);
  for(let d=1;d<=4;d++){B.push(BR,H(`振《ふ》り返《かえ》り　${d}日目《にちめ》`),`<div class="pmm">${FURI[d-1].map((m,i)=>`<div>${R(m)}（${S.c[`fr${d}_${i}`]?'〇':'　'}）</div>`).join('')}</div>`,(S.f['feel'+d]!=null&&S.f['feel'+d]!==''&&KIMOCHI[+S.f['feel'+d]]?`<div class="pblk"><b>${R('きょうの きもち')}</b>　<span style="font-size:30px">${KIMOCHI[+S.f['feel'+d]][0]}</span> ${KIMOCHI[+S.f['feel'+d]][1]}</div>`:''),`<div class="pblk"><b>${R('思《おも》い出《で》や感想《かんそう》')}</b>${await pImg('fk'+d,260)}</div>`,await pPh('fp'+d));}
  const c=kzCalc();B.push(BR,H('こづかい帳《ちょう》'),`<div class="pblk">${R('もってきたお金《かね》')}：${yen(num(S.f.kz_start))}</div>`);
@@ -939,17 +1025,17 @@ app.addEventListener('pointermove',e=>{if(!hdrag||e.pointerId!==hdrag.id)return;
 ['pointerup','pointercancel'].forEach(t=>app.addEventListener(t,()=>{hdrag=null;}));
 app.addEventListener('click',e=>{const b=e.target.closest('[data-hp]');if(!b)return;const v=b.dataset.hp;
  if(v==='prev')heroShow(heroI-1);else if(v==='next')heroShow(heroI+1);else if(v==='in')heroSet(q=>q.z+=.2);else if(v==='out')heroSet(q=>q.z-=.2);else heroSet(q=>{q.x=50;q.y=50;q.z=1;});});
-async function hydrate(){heroPhotos();omiPhotos();
+async function hydrate(){heroPhotos();omiPhotos();fillBig();
  $$('.hw').forEach(applyGuide);
  for(const el of $$('.hw')){const v=await iget('hw:'+el.dataset.k);if(v){el.classList.add('written');el.querySelector('.ph').hidden=true;el.querySelector('img')?.remove();el.insertAdjacentHTML('beforeend',`<img alt="">`);el.querySelector('img').src=v;}}
  for(const th of $$('[data-th]'))drawThumbs(th);refreshStamps.ready=false;refreshStamps();}
-async function drawThumbs(th){if(th.dataset.th.startsWith('om_'))setTimeout(omiPhotos,0);if(th.dataset.th==='top')setTimeout(heroPhotos,0);if(/^pp\d/.test(th.dataset.th))setTimeout(refreshStamps,0);const arr=(await iget('ph:'+th.dataset.th))||[];const ms=th.closest('.mission');if(ms)ms.querySelector('.clear').hidden=!arr.length;th.innerHTML=arr.map((s,i)=>`<div class="thumb"><img alt="" src="${s}"><button data-del="${th.dataset.th}" data-i="${i}">けす</button></div>`).join('');}
+async function drawThumbs(th){if(/^(usjmap|heyamap)$/.test(th.dataset.th))setTimeout(fillBig,0);if(th.dataset.th.startsWith('om_'))setTimeout(omiPhotos,0);if(th.dataset.th==='top')setTimeout(heroPhotos,0);if(/^pp\d/.test(th.dataset.th))setTimeout(refreshStamps,0);const arr=(await iget('ph:'+th.dataset.th))||[];const ms=th.closest('.mission');if(ms)ms.querySelector('.clear').hidden=!arr.length;th.innerHTML=arr.map((s,i)=>`<div class="thumb"><img alt="" src="${s}"><button data-del="${th.dataset.th}" data-i="${i}">けす</button></div>`).join('');}
 
 /* ---------- events ---------- */
 app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)return;
  if(t.dataset.go){go(t.dataset.go);return;}
  if(t.dataset.day){day=+t.dataset.day;S.f._day=day;save();route();return;}
- if(t.dataset.c){const k=t.dataset.c;S.c[k]=!S.c[k];save();t.setAttribute('aria-pressed',!!S.c[k]);if(k.startsWith('om_')){const y=scrollY;route();scrollTo(0,y);return;}const b=t.querySelector('.box');if(b)b.textContent=S.c[k]?'✓':'';return;}
+ if(t.dataset.c){const k=t.dataset.c;S.c[k]=!S.c[k];save();t.setAttribute('aria-pressed',!!S.c[k]);if(k.startsWith('um_')){const y=scrollY;route();scrollTo(0,y);return;}const b=t.querySelector('.box');if(b)b.textContent=S.c[k]?'✓':'';return;}
  if(t.classList.contains('hw')){openPad(t);return;}
  if(t.dataset.kb){const ta=$(`[data-t="${t.dataset.kb}"]`);ta.hidden=false;ta.focus();return;}
  if(t.dataset.del){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='ほんとうに けす？';return;}
@@ -962,7 +1048,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
  if(t.dataset.esave){S.content=S.content||{};$$('[data-ed]').forEach(ta=>{const k=ta.dataset.ed;if(ta.value.trim()===DEF[k].trim())delete S.content[k];else S.content[k]=ta.value;});save();route();return;}
  if(t.dataset.erev){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど 押すと 原稿に もどります';return;}(EDIT[t.dataset.erev]||[]).forEach(([k])=>delete S.content[k]);save();route();return;}
  if(t.id==='copy'){const ta=$('#exp');ta.focus();ta.select();try{navigator.clipboard.writeText(ta.value).then(()=>t.textContent='コピーしました',()=>t.textContent='えらんだ文字を コピーしてください');}catch(e){t.textContent='えらんだ文字を コピーしてください';}return;}
- if(t.id==='doimp'){try{const o=JSON.parse($('#imp').value);if(typeof o!=='object'||!o)throw 0;const c={};for(const k in o)if(k in DEF&&typeof o[k]==='string')c[k]=o[k];S.content=c;save();route();}catch(e){$('#impmsg').textContent='読みこめませんでした。コピーした文字を そのまま 貼りつけてください。';}return;}
+ if(t.id==='doimp'){try{const o=JSON.parse($('#imp').value);if(typeof o!=='object'||!o)throw 0;const c={};for(const k in o)if(k in DEF&&typeof o[k]==='string')c[k]=o[k];S.content={...(S.content||{}),...c};save();route();}catch(e){$('#impmsg').textContent='読みこめませんでした。コピーした文字を そのまま 貼りつけてください。';}return;}
  if(t.dataset.rd){openReader(GT(t.dataset.rd),t.dataset.rd==='sk_kanso');return;}
  if(t.hasAttribute('data-say')){speak(t.closest('.sec'),t);return;}
  if(t.dataset.feel!=null){const k='feel'+t.dataset.fd;S.f[k]=S.f[k]===t.dataset.feel?'':t.dataset.feel;save();$$(`[data-fd="${t.dataset.fd}"]`).forEach(b=>b.setAttribute('aria-pressed',S.f[k]===b.dataset.feel));return;}
@@ -987,7 +1073,7 @@ app.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.n){const v=t.inputMode==='numeric'?t.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,''):t.value;if(v!==t.value)t.value=v;S.f[t.dataset.n]=v;save();if(t.dataset.n.startsWith('kz'))kzRefresh();}
 });
 function kzRefresh(){const c=kzCalc();$$('[data-b]').forEach(td=>{const v=c[td.dataset.b];td.textContent=v!=null?yen(v):'';});const s=$('[data-s]'),r=$('[data-r]');if(s){s.textContent=yen(c['s'+day]);r.textContent=yen(c['b'+day]);}}
-app.addEventListener('change',async e=>{const t=e.target;if(t.dataset.omprice!=null){const L=lns(TXT('omiyage'));const i=+t.dataset.omprice;const a=(L[i]||'').split('／');while(a.length<4)a.push('');a[3]=String(Math.max(0,Math.round(+t.value||0)));L[i]=a.join('／');S.content=S.content||{};S.content.omiyage=L.join('\n');save();const y=scrollY;route();scrollTo(0,y);return;}if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
+app.addEventListener('change',async e=>{const t=e.target;if(t.dataset.kzpick){if(t.value){S.f[t.dataset.kzpick]=t.value;save();const y=scrollY;route();scrollTo(0,y);}return;}if(t.dataset.omprice!=null){const L=lns(TXT('omiyage'));const i=+t.dataset.omprice;const a=(L[i]||'').split('／');while(a.length<4)a.push('');a[3]=String(Math.max(0,Math.round(+t.value||0)));L[i]=a.join('／');S.content=S.content||{};S.content.omiyage=L.join('\n');save();const y=scrollY;route();scrollTo(0,y);return;}if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
  for(const f of t.files){try{a.push(await shrink(f));}catch(err){warn('この 写真は 読みこめませんでした。べつの 写真で ためしてください。');}}await iset('ph:'+k,a);t.value='';drawThumbs($(`[data-th="${k}"]`));});
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=1000,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7));};im.onerror=rej;im.src=u;});}
 let sayBtn=null;
