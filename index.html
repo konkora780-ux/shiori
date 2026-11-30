@@ -19,9 +19,9 @@
    COLOUR white ground, ink navy, sky blue leads, sunshine yellow supports, coral accent for "done"/important
    TYPE M PLUS Rounded 1c 800 for headings + BIZ UDPGothic (universal design) for text
    LAYOUT menu of big tiles under the band; inside a page a sticky back bar, one column, big targets; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151f);--ink:light-dark(#18213a,#eef2fa);--sub:light-dark(#4d5672,#b7c0d6);--line:light-dark(#d5dbe8,#33405a);--panel:light-dark(#f3f6fc,#182033);--sky:light-dark(#1f6fe0,#5aa2ff);--skyd:light-dark(#0d4fb0,#8cc0ff);--sun:light-dark(#ffc21a,#ffcf4a);--coral:light-dark(#e8455a,#ff6f80);--paper:#ffffff;--pline:#b9d3f3}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#10151f);--ink:light-dark(#18213a,#eef2fa);--sub:light-dark(#4d5672,#b7c0d6);--line:light-dark(#d5dbe8,#33405a);--panel:light-dark(#f3f6fc,#182033);--sky:light-dark(#1f6fe0,#5aa2ff);--skyd:light-dark(#0d4fb0,#8cc0ff);--sun:light-dark(#ffc21a,#ffcf4a);--coral:light-dark(#e8455a,#ff6f80);--paper:#ffffff;--pline:#b9d3f3}
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
@@ -31,14 +31,12 @@ rt{font-size:.5em;font-weight:400}
 button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:980px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .hero{position:relative;height:220px;overflow:hidden;background:linear-gradient(#bfe2ff,#eaf6ff);margin-top:calc(-1*env(safe-area-inset-top,0px))}
-:root[data-theme=dark] .hero{background:linear-gradient(#0b1f45,#1b3a6e)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:linear-gradient(#0b1f45,#1b3a6e)}}
 .hero svg{position:absolute;inset:0;width:100%;height:100%}
 .hero .t{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px)}
 .hero h1{font-size:clamp(28px,5vw,44px);color:#0b2a5c}
 .hero p{margin:2px 0 0;font-weight:700;color:#0b2a5c;font-size:17px}
-:root[data-theme=dark] .hero h1,:root[data-theme=dark] .hero p{color:#fff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero h1,:root:not([data-theme=light]) .hero p{color:#fff}}
+.hero h1,.hero p{display:inline-block;background:rgba(255,255,255,.88);padding:0 10px;border-radius:10px}
+.hero p{display:table;margin-top:6px;line-height:1.9}
 .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-block:22px 40px}
 @media(max-width:640px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:128px;padding:16px;border:0;border-radius:18px;text-align:left;background:var(--c);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 70%,#000)}
@@ -185,6 +183,9 @@ body.tmode .kbt[data-t]{display:block!important;border-color:#5b3fd6;border-styl
 .pn{text-align:right;white-space:nowrap}
 .pdf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .pdf button{border:0;background:#1f6fe0;color:#fff;border-radius:14px;padding:12px 20px;font-weight:700;font-size:18px}
+#upd{position:fixed;right:6px;bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:70;font-size:11px;color:#6b7590;background:rgba(255,255,255,.85);padding:2px 7px;border-radius:8px;pointer-events:none}
+.pvbar .pvop{background:#1f6fe0;color:#fff}
+@media print{body>*:not(#pv){display:none!important}#pv{position:static;background:#fff;padding:0;display:block}#pv .pvbar{display:none!important}#pv .pvpages{overflow:visible!important;padding:0!important;display:block!important}#pv figure{margin:0!important;page-break-after:always;break-after:page;box-shadow:none!important}#pv figure img{width:100%!important;max-width:none!important;height:auto;display:block}#pv figcaption{display:none}@page{size:A4;margin:0}}
 #pv{position:fixed;inset:0;z-index:60;background:#5b6478;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .pvbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#fff;color:#18213a}
 .pvbar b{font-size:18px}
@@ -246,6 +247,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d)return;try{const t=d.
    ・VERSION の日付を変えると、メニュー画面の下に表示され、更新が届いたか確認できます
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
+const UPDATED='2026/11/30 19:10';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -631,18 +633,22 @@ async function makePDF(btn,msg){const dl=window.claude?.use?await window.claude.
 /* PDFを その場で たしかめる画面（ページをスクロールして確認 → 印刷・保存） */
 function showPreview(imgs,blob,dl){let pv=$('#pv');if(!pv){pv=document.createElement('div');pv.id='pv';document.body.appendChild(pv);}
  const name='修学旅行しおり.pdf',f=new File([blob],name,{type:'application/pdf'});const canShare=!dl&&navigator.canShare&&navigator.canShare({files:[f]});
- pv.innerHTML=`<div class="pvbar"><b>${R('印刷《いんさつ》の かくにん')}（A4・${imgs.length}ページ）</b><span class="pvmsg"></span><button class="pvgo">${dl?'PDFを 保存《ほぞん》する':canShare?'印刷《いんさつ》・保存《ほぞん》へ':'PDFを ひらく'}</button><button class="pvx">とじる</button></div>
+ pv.innerHTML=`<div class="pvbar"><b>${R('印刷《いんさつ》の かくにん')}（A4・${imgs.length}ページ）</b><span class="pvmsg"></span>${dl?'':'<button class="pvop">PDFを ひらく（新しいタブ）</button><button class="pvpr">このまま 印刷《いんさつ》</button>'}<button class="pvgo">${dl?'PDFを 保存《ほぞん》する':canShare?'共有《きょうゆう》・保存《ほぞん》':'PDFを 保存《ほぞん》'}</button><button class="pvx">とじる</button></div>
  <div class="pvpages">${imgs.map((u,i)=>`<figure><img src="${u}" alt=""><figcaption>${i+1} / ${imgs.length}</figcaption></figure>`).join('')}</div>`;
  pv.hidden=false;document.body.style.overflow='hidden';pv.querySelector('.pvpages').scrollTop=0;
  pv.querySelector('.pvx').onclick=()=>{pv.hidden=true;document.body.style.overflow='';};
  const m=pv.querySelector('.pvmsg');
+ const url=URL.createObjectURL(blob);
+ const op=pv.querySelector('.pvop');if(op)op.onclick=()=>{const w=window.open(url,'_blank');if(!w){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}m.textContent='新しいタブで ひらきました。そこで 印刷（Mac：⌘+P／Windows：Ctrl+P）できます。';};
+ const pr=pv.querySelector('.pvpr');if(pr)pr.onclick=()=>window.print();
  pv.querySelector('.pvgo').onclick=async()=>{try{
   if(dl){await dl.save({filename:name,data:blob});m.textContent='保存しました。ファイルから開いて 印刷できます。';}
   else if(canShare){await navigator.share({files:[f]});}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+  else{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();}
  }catch(e){m.textContent=e&&e.code==='declined'?'保存を やめました。':'';}};}
 /* ---------- render & routing ---------- */
 const app=$('#app');
+{const u=document.createElement('div');u.id='upd';u.textContent='更新 '+UPDATED;document.body.appendChild(u);}
 function route(){loadContent();document.body.classList.toggle('tmode',!!S.t);const h=(location.hash||'#home').slice(1);const p=PAGES.find(x=>x[0]===h);
  const tb=S.t?`<div class="tbar"><div class="wrap">先生モード中（おてほん入力・内容の編集ができます）<button data-tmoff>生徒モードにもどす</button></div></div>`:'';
  if(!p){app.innerHTML=tb+V.home();}else{const i=PAGES.indexOf(p);const pv=PAGES[i-1],nx=PAGES[i+1];
@@ -1195,7 +1201,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 </script>
 
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+if('serviceWorker' in navigator){
+ // 新しい版が届いたら 1回だけ 自動で読みこみなおす
+ const had=!!navigator.serviceWorker.controller;let done=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload();}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{});});}).catch(()=>{});}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
 </script>
 </body></html>
