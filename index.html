@@ -283,7 +283,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/11/30 19:56';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/11/30 20:13';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -549,7 +549,7 @@ function HW(k,ratio,lines,label,ph,def){
  <button class="kb" data-kb="${k}">${R('おてほんを 入力《にゅうりょく》（先生《せんせい》）')}</button>
  <textarea class="kbt" placeholder="おてほん（先生が入力）" data-t="${k}" rows="${Math.min(lines,3)}" ${t?'':'hidden'}>${esc(t)}</textarea></div>`;
 }
-function PH(k,label){return `<label class="addph">${IC.cam}${label||'しゃしん'}<input type="file" accept="image/*" data-ph="${k}"></label><div class="thumbs" data-th="${k}"></div>`;}
+function PH(k,label){return `<label class="addph">${IC.cam}${label||'しゃしんを えらぶ'}<input type="file" accept="image/*" multiple data-ph="${k}"></label><div class="thumbs" data-th="${k}"></div>`;}
 function say(){return `<button class="say" data-say>よみあげ</button>`;}
 
 /* ---------- pages ---------- */
@@ -577,15 +577,15 @@ V.kimari=()=>`<div class="sec"><h3>${R('き ま り')} ${say()}</h3><div class="
 let day=+(S.f._day||1);
 V.nittei=()=>{const d=DAYS[day-1];return `<div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
  <div class="sec"><h3>${R('日程《にってい》')}　${d.n}日目　${d.date}</h3><div class="sched">${d.rows.map((r,i)=>{const k=`sc${d.n}_${i}`;const tx=R(r[1]).replace(/【([^】]+)】/,'<span class="tag">$1</span>');
-  return `<div class="tm">${r[0]}</div><div><div>${tx}<div class="rowph">${PH('p_'+k,'しゃしん')}</div></div></div><div><button class="done" data-c="${k}" aria-pressed="${!!S.c[k]}">できた</button></div>`}).join('')}</div></div>
+  return `<div class="tm">${r[0]}</div><div><div>${tx}<div class="rowph">${PH('p_'+k,'しゃしんを えらぶ')}</div></div></div><div><button class="done" data-c="${k}" aria-pressed="${!!S.c[k]}">できた</button></div>`}).join('')}</div></div>
  <div class="sec">${HW('memo_d'+d.n,2.4,3,'メモ')}</div>`;};
 V.basho=()=>PLACES.map((p,i)=>`<div class="sec panel"><h3>${R(p[0])}</h3><div class="addr">☆${R('住所《じゅうしょ》')}　${R(p[1])}</div>
  <div class="place"><div><div class="hwlab">☆どんなところ</div>${p[2].length?`<ul class="plain">${p[2].map(x=>`<li>・${R(x)}</li>`).join('')}</ul>`:''}${HW('pl'+i,1.8,4,'',p[2].length?'しらべたことを 書《か》こう':'どんなところか しらべて 書《か》こう')}</div>
- <div class="mission" data-ms="pp${i}"><div class="mtitle">${IC.cam} しゃしん ミッション<span class="clear" hidden>クリア！</span></div><p class="mtext">${R(p[3]||'すきな ものの しゃしんを とろう')}</p>${PH('pp'+i,'しゃしんを とる')}</div></div></div>`).join('');
+ <div class="mission" data-ms="pp${i}"><div class="mtitle">${IC.cam} しゃしん ミッション<span class="clear" hidden>クリア！</span></div><p class="mtext">${R(p[3]||'すきな ものの しゃしんを とろう')}</p>${PH('pp'+i,'しゃしんを えらぶ')}</div></div></div>`).join('');
 V.mochimono=()=>`<div class="sec"><h3>${R('持《も》ち物《もの》')}</h3><p>${R('準備《じゅんび》ができたら ☑ を入《い》れよう！')}</p>${MOCHI.map(m=>m.h!=null?`<h3 style="margin:18px 0 8px">${R(m.h)}</h3>`:`<button class="chk" data-c="mm${m.i}" aria-pressed="${!!S.c['mm'+m.i]}" style="margin-bottom:8px"><span class="box">${S.c['mm'+m.i]?'✓':''}</span><span>${R(m.t)}${m.m?`<br><small style="color:var(--sub)">${R(m.m)}</small>`:''}</span></button>`).join('')}</div>`;
 V.furikaeri=()=>`<div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
  <div class="sec"><h3>${R('振《ふ》り返《かえ》り')}　${day}日目</h3><p>${R('☆楽《たの》しかったことに 〇をつけよう。')}</p><div class="mm">${FURI[day-1].map((m,i)=>{const k=`fr${day}_${i}`;return `<button class="chk" data-c="${k}" aria-pressed="${!!S.c[k]}"><span class="maru"></span><span>${R(m)}</span></button>`}).join('')}</div></div>
- <div class="sec">${HW('fk'+day,1.5,6,'☆思《おも》い出《で》や感想《かんそう》')}</div><div class="sec"><div class="hwlab">${R('写真《しゃしん》')}</div>${PH('fp'+day,'しゃしんを いれる')}</div>`;
+ <div class="sec">${HW('fk'+day,1.5,6,'☆思《おも》い出《で》や感想《かんそう》')}</div><div class="sec"><div class="hwlab">${R('写真《しゃしん》')}</div>${PH('fp'+day,'しゃしんを えらぶ')}</div>`;
 const kzN=d=>Math.max(1,+(S.f['kzn'+d]||1));const num=v=>+String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'')||0;
 function kzCalc(){let bal=num(S.f.kz_start);const out={};for(let d=1;d<=4;d++){let sub=0;for(let r=0;r<kzN(d);r++){const a=num(S.f[`kz${d}_${r}_a`]);if(a){sub+=a;bal-=a;out[`${d}_${r}`]=bal;}}out['s'+d]=sub;out['b'+d]=bal;}return out;}
 V.kozukai=()=>{const c=kzCalc();return `<div class="sec panel"><h3>${R('もってきたお金《かね》')}</h3><div style="max-width:420px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz_start" value="${esc(S.f.kz_start||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW('kz_start',4,1,'','金額《きんがく》（数字《すうじ》）')}</div>円</div>
@@ -595,7 +595,7 @@ V.kozukai=()=>{const c=kzCalc();return `<div class="sec panel"><h3>${R('もっ�
  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button data-kzadd style="border:2px solid var(--sky);background:var(--sky);color:#fff;border-radius:14px;padding:10px 20px;font-weight:700">${R('＋ 1行《ぎょう》 たす')}</button>${kzN(day)>1?`<button data-kzdel style="border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 16px;font-size:16px">${R('さいごの 行《ぎょう》を けす')}</button>`:''}</div>
  <div class="sum"><div>${R(day+'日目《にちめ》　小計《しょうけい》')}<br><b data-s>${yen(c['s'+day])}</b></div><div>${R('現時点《げんじてん》で残《のこ》っている金額《きんがく》')}<br><b data-r>${yen(c['b'+day])}</b></div></div>
  <p class="note">${R('※必《かなら》ず 財布《さいふ》に入《はい》っているお金《かね》と同《おな》じになるか チェックする。')}</p></div>
- <div class="sec"><h3>${R('買《か》い物《もの》したときのレシートを 貼《は》ろう')}</h3>${PH('rc'+day,'レシートの しゃしん')}</div>`;};
+ <div class="sec"><h3>${R('買《か》い物《もの》したときのレシートを 貼《は》ろう')}</h3>${PH('rc'+day,'レシートの しゃしんを えらぶ')}</div>`;};
 V.shiki=()=>SHIKI.map(([t,id,mc,items])=>`<div class="sec panel"><h3>${R(t)}</h3><div style="max-width:420px">${HW('sk_'+id+'_mc',4,1,'司会《しかい》','',mc)}</div>
  <ol class="plain prog">${items.map((x,i)=>`<li><span>${i+1}　${R(x[0])}</span>${HW(`sk_${id}_${i}`,4,1,'','',x[1])}</li>`).join('')}</ol></div>`).join('')+`<div class="sec">${HW('sk_kanso',1.8,5,'感想《かんそう》発表《はっぴょう》の メモ')}</div>`;
 V.renraku=()=>`<div class="sec"><h3>${R('緊急《きんきゅう》連絡先《れんらくさき》')}</h3>${TELS.map(([a,l])=>`<div class="area">${R(a)}</div>${l.map(x=>`<div class="tel"><div><b>${R(x[0])}</b><br><span class="addr">${R(x[1])}</span></div><div class="num">${x[2]?`<a href="tel:${esc(x[2].replace(/[^0-9+]/g,''))}">TEL ${esc(x[2])}</a>`:'TEL：'}</div></div>`).join('')}`).join('')}</div>`;
