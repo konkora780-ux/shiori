@@ -283,6 +283,12 @@ body.tmode .kzin{display:none}
 .cd b{font-size:32px;margin:0 2px}.cd rt{color:#fff}
 @media (max-width:640px){.cd{font-size:16px;right:10px;bottom:10px}.cd b{font-size:24px}}
 @media (max-width:640px){.hero{height:270px}.bar h2{white-space:nowrap}.bar .tsm{white-space:nowrap;font-size:11px!important;padding:5px 7px!important}}
+.exh{margin:0 0 -8px;color:#4d5672;font-size:18px}.exm{padding-top:18px}.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:96px;gap:16px}.tile.wide small{margin-left:auto;font-size:16px;font-weight:700;opacity:.9}
+.omi{display:grid;gap:12px}.om{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:10px;background:#fff}
+.om.got{background:#f1faf3;border-color:#2f9e44}.omimg{width:120px;height:120px;border-radius:12px;background:#fff4e8;display:grid;place-items:center;overflow:hidden;color:#e07a1f}.omimg svg{width:56px;height:56px}.omimg img{width:100%;height:100%;object-fit:contain;background:#fff}
+.ombody{display:flex;flex-direction:column;gap:2px;min-width:0}.omat{align-self:flex-start;background:#e07a1f;color:#fff;border-radius:8px;padding:0 10px;font-weight:700;font-size:15px}.omname{font-size:20px;line-height:1.5}.omwho{color:#4d5672}.omp{font-size:22px;font-weight:800;color:#c0392b}
+.omchk{margin:0!important;min-width:120px}.omsum{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.omsum div{flex:1;min-width:150px;border-radius:14px;background:#fff4e8;padding:10px 14px;font-weight:700}.omsum b{display:block;font-size:26px;color:#c0392b}
+@media (max-width:640px){.om{grid-template-columns:84px 1fr}.omimg{width:84px;height:84px}.omchk{grid-column:1/-1}.tile.wide small{display:none}}
 </style>
 
 <div id="app"></div>
@@ -338,12 +344,19 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/01 07:41';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/01 07:50';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
    ・行く場所・連絡先は、空行（何も書かない行）で区切ります */
 const DEF={
+omiyage:`海遊館《かいゆうかん》／海遊館《かいゆうかん》プレーンクッキー／おばあちゃん／843
+海遊館《かいゆうかん》／3連《れん》キャストキーホルダー（ジンベイザメ）／自分《じぶん》／660
+USJ／ハテナブロック ライスクラッカー／お母《かあ》さん／2400
+USJ／チョコクランチ（缶《かん》）／お父《とう》さん／2800
+USJ／マリオ ぬいぐるみハット／自分《じぶん》／4300
+USJ／マリオ グローブ／自分《じぶん》／2700
+USJ／マリオ ぬいぐるみ（Sサイズ）／自分《じぶん》／3500`,
 hyoushi:`令和《れいわ》８年度《ねんど》　釜石《かまいし》祥雲《しょううん》支援《しえん》学校《がっこう》高等部《こうとうぶ》　修学《しゅうがく》旅行《りょこう》
 大阪府《おおさかふ》
 12月《がつ》｜8日《ようか》〜11日《にち》`,
@@ -547,6 +560,7 @@ basho:[['basho','行く場所（1行目：名前／2行目：住所／3行目か
 mochimono:[['mochimono','持ち物（1行に1つ。■ではじまる行＝見出し、／のあとはメモ）']],
 furikaeri:[['furi1','1日目の〇をつける項目（1行に1つ）'],['furi2','2日目'],['furi3','3日目'],['furi4','4日目']],
 kozukai:[],
+omiyage:[['omiyage','お土産（1行に1つ：買う場所／お土産の名前／だれに／ねだん（数字だけ））']],
 shiki:[['shiki1','出発式（1行目：題名／2行目：司会：名前／あとは「項目／名前」）'],['shiki2','帰校式']],
 renraku:[['renraku','緊急連絡先（■エリア名、そのあと「名前／住所／電話番号」。エリアの間は空行）']]
 };
@@ -571,6 +585,7 @@ function loadContent(){
 
 /* ---------- icons ---------- */
 const IC={
+gift:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="5" y="15" width="30" height="8" rx="2"/><path d="M8 23v12h24V23M20 15v20M20 15c-3-6-10-7-10-2s7 2 10 2c3 0 10 3 10-2s-7-4-10 2"/></svg>',
  cover:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M8 5h20l6 6v24H8z"/><path d="M14 18h14M14 25h14"/></svg>',
  rule:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M20 4l13 6v9c0 9-6 15-13 17C13 34 7 28 7 19v-9z"/><path d="M14 20l5 5 8-9"/></svg>',
  cal:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="8" width="30" height="27" rx="4"/><path d="M5 16h30M13 4v8M27 4v8"/></svg>',
@@ -582,6 +597,7 @@ const IC={
  tel:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M10 5h6l3 8-4 3a20 20 0 0 0 9 9l3-4 8 3v6a4 4 0 0 1-4 4C18 34 6 22 6 9a4 4 0 0 1 4-4z"/></svg>',
  cam:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>'
 };
+const EXTRA=[['omiyage','お土産《みやげ》リスト','gift','#e07a1f']];
 const PAGES=[
  ['hyoushi','表紙《ひょうし》・行《い》き先《さき》','cover','#1f6fe0'],
  ['kimari','きまり・目標《もくひょう》','rule','#0f9d8a'],
@@ -611,6 +627,7 @@ function say(){return `<button class="say" data-say>よみあげ</button>`;}
 const V={};
 V.home=()=>`<div class="hero" id="hero">${skyline()}<div class="heroph" id="heroph"></div><div class="t wrap"><h1>${R('修学《しゅうがく》旅行《りょこう》のしおり')}</h1><p>${R(HY[0]||'')}<br>${R((HY[1]||'')+'　'+(HY[2]||''))}</p></div></div>
  <div class="wrap"><div class="menu">${PAGES.map(p=>`<button class="tile ${p[4]?'dark':''}" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b></button>`).join('')}</div>
+ <h3 class="exh">${R('しおりの ほか')}</h3><div class="menu exm">${EXTRA.map(p=>`<button class="tile wide" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b><small>${R('買《か》う 予定《よてい》の お土産《みやげ》')}</small></button>`).join('')}</div>
  <div class="foot">${R('書《か》いたことは この iPad に のこります。')}<br>しおりの内容：${esc(VERSION)}${S.content&&Object.keys(S.content).length?'（この iPad で 先生が 編集ずみ）':''}<br>
  ${S.t?`<details class="edit" open><summary>先生用：トップの 写真</summary><p>行き先の写真などを えらぶと、トップの上に じゅんばんに 大きく出ます（この iPad の中だけに 保存。ネットには 出ません）。けすと 元の イラストに もどります。</p>${PH('top','トップに出す 写真を えらぶ')}</details>
  <details class="edit" open><summary>先生用：ほかの iPad に 内容を うつす</summary><p>しおりの内容（各ページで編集したもの）を、ほかの iPad に同じようにうつせます。おてほん・生徒の手書きはうつりません。</p>
@@ -642,6 +659,17 @@ V.basho=()=>stampHTML()+PLACES.map((p,i)=>`<div class="sec panel"><h3>${R(p[0])}
  <div class="place"><div><div class="hwlab">☆どんなところ</div>${p[2].length?`<ul class="plain">${p[2].map(x=>`<li>・${R(x)}</li>`).join('')}</ul>`:''}${HW('pl'+i,1.8,4,'',p[2].length?'しらべたことを 書《か》こう':'どんなところか しらべて 書《か》こう')}</div>
  <div class="mission" data-ms="pp${i}"><div class="mtitle">${IC.cam} しゃしん ミッション<span class="clear" hidden>クリア！</span></div><p class="mtext">${R(p[3]||'すきな ものの しゃしんを とろう')}</p>${PH('pp'+i,'しゃしんを えらぶ')}</div></div></div>`).join('');
 const mmAdd=h=>S.t?`<div class="mmadd"><input data-maddin="${h}" placeholder="持ち物を 入力（／のあとは メモ）" aria-label="追加する持ち物"><button data-madd="${h}">＋ 追加</button></div>`:'';
+
+function omiList(){return lns(TXT('omiyage')).map(x=>{const a=x.split('／');return {at:a[0]||'',name:a[1]||'',who:a[2]||'',price:+String(a[3]||'').replace(/[^0-9]/g,'')||0,k:'om_'+(a[1]||'').replace(/《[^》]*》|[\s"'<>&]/g,'')};});}
+V.omiyage=()=>{const L=omiList();const sum=L.reduce((t,o)=>t+o.price,0),got=L.filter(o=>S.c[o.k]).reduce((t,o)=>t+o.price,0);
+ return `<div class="sec"><h3>${R('買《か》う 予定《よてい》の お土産《みやげ》')}</h3><p>${R('買《か》えたら「かった」を おそう。')}</p>
+ ${S.t?`<p class="mmnote">先生モード：お土産ごとに「写真を えらぶ」で 写真を 入れられます（この iPad の中だけに 保存）。名前や ねだんは 上の「編集する」で かえられます。</p>`:''}
+ <div class="omi">${L.map(o=>`<div class="om ${S.c[o.k]?'got':''}"><div class="omimg" data-omimg="${esc(o.k)}">${IC.gift}</div>
+  <div class="ombody"><span class="omat">${R(o.at)}</span><b class="omname">${R(o.name)}</b><span class="omwho">${R('だれに')}：${R(o.who)}</span><span class="omp">${yen(o.price)}</span>
+  ${S.t?PH(o.k,'写真を えらぶ'):''}</div>
+  <button class="chk omchk" data-c="${esc(o.k)}" aria-pressed="${!!S.c[o.k]}"><span class="box">${S.c[o.k]?'✓':''}</span><span>かった</span></button></div>`).join('')}</div>
+ <div class="omsum"><div>${R('合計《ごうけい》')}<b>${yen(sum)}</b></div><div>${R('かった ぶん')}<b>${yen(got)}</b></div><div>${R('のこり')}<b>${yen(sum-got)}</b></div></div></div>`;};
+async function omiPhotos(){for(const el of $$('[data-omimg]')){const a=(await iget('ph:'+el.dataset.omimg))||[];if(a.length)el.innerHTML=`<img alt="" src="${a[0]}">`;else el.innerHTML=IC.gift;}}
 V.mochimono=()=>{let out='',h=-1,first=true;
  for(const m of MOCHI){if(m.h!=null){if(!first)out+=mmAdd(h);h=m.li;out+=`<h3 style="margin:18px 0 8px">${R(m.h)}</h3>`;first=false;continue;}first=false;
   out+=`<div class="mmrow"><button class="chk" data-c="mm${m.i}" aria-pressed="${!!S.c['mm'+m.i]}" style="margin-bottom:8px"><span class="box">${S.c['mm'+m.i]?'✓':''}</span><span>${R(m.t)}${m.m?`<br><small style="color:var(--sub)">${R(m.m)}</small>`:''}</span></button>${S.t?`<button class="mmdel" data-mdel="${m.li}" aria-label="${esc(m.t)}を けす">×</button>`:''}</div>`;}
@@ -880,9 +908,9 @@ function closeShow(){const el=$('#sh');if(document.fullscreenElement)document.ex
 /* ---------- render & routing ---------- */
 const app=$('#app');
 {const u=document.createElement('div');u.id='upd';u.textContent='更新 '+UPDATED;document.body.appendChild(u);}
-function route(){loadContent();document.body.classList.toggle('tmode',!!S.t);const h=(location.hash||'#home').slice(1);const p=PAGES.find(x=>x[0]===h);
+function route(){loadContent();document.body.classList.toggle('tmode',!!S.t);const h=(location.hash||'#home').slice(1);const p=PAGES.find(x=>x[0]===h)||EXTRA.find(x=>x[0]===h);
  const tb=S.t?`<div class="tbar"><div class="wrap">先生モード中（おてほん入力・内容の編集ができます）<button data-tmoff>生徒モードにもどす</button></div></div>`:'';
- if(!p){app.innerHTML=tb+V.home();}else{const i=PAGES.indexOf(p);const pv=PAGES[i-1],nx=PAGES[i+1];
+ if(!p){app.innerHTML=tb+V.home();}else{const i=PAGES.indexOf(p);const pv=i<0?null:PAGES[i-1],nx=i<0?null:PAGES[i+1];
   app.innerHTML=tb+`<div class="bar"><div class="wrap"><button class="back" data-go="home">← メニュー</button><h2>${R(p[1])}</h2>${S.t?'':`<button class="reset tsm" id="tmode" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation">${R('先生《せんせい》モード（長《なが》おし）')}</button>`}</div></div><div class="wrap page">${S.t?editPanel(h):''}${V[h]()}<div class="np">${pv?`<button data-go="${pv[0]}">← ${R(pv[1])}</button>`:'<span></span>'}${nx?`<button data-go="${nx[0]}">${R(nx[1])} →</button>`:''}</div></div>`;}
  hydrate();}
 function go(h){if(('#'+h)===location.hash||(h==='home'&&!location.hash))route();else location.hash=h;window.scrollTo(0,0);}
@@ -910,17 +938,17 @@ app.addEventListener('pointermove',e=>{if(!hdrag||e.pointerId!==hdrag.id)return;
 ['pointerup','pointercancel'].forEach(t=>app.addEventListener(t,()=>{hdrag=null;}));
 app.addEventListener('click',e=>{const b=e.target.closest('[data-hp]');if(!b)return;const v=b.dataset.hp;
  if(v==='prev')heroShow(heroI-1);else if(v==='next')heroShow(heroI+1);else if(v==='in')heroSet(q=>q.z+=.2);else if(v==='out')heroSet(q=>q.z-=.2);else heroSet(q=>{q.x=50;q.y=50;q.z=1;});});
-async function hydrate(){heroPhotos();
+async function hydrate(){heroPhotos();omiPhotos();
  $$('.hw').forEach(applyGuide);
  for(const el of $$('.hw')){const v=await iget('hw:'+el.dataset.k);if(v){el.classList.add('written');el.querySelector('.ph').hidden=true;el.querySelector('img')?.remove();el.insertAdjacentHTML('beforeend',`<img alt="">`);el.querySelector('img').src=v;}}
  for(const th of $$('[data-th]'))drawThumbs(th);refreshStamps.ready=false;refreshStamps();}
-async function drawThumbs(th){if(th.dataset.th==='top')setTimeout(heroPhotos,0);if(/^pp\d/.test(th.dataset.th))setTimeout(refreshStamps,0);const arr=(await iget('ph:'+th.dataset.th))||[];const ms=th.closest('.mission');if(ms)ms.querySelector('.clear').hidden=!arr.length;th.innerHTML=arr.map((s,i)=>`<div class="thumb"><img alt="" src="${s}"><button data-del="${th.dataset.th}" data-i="${i}">けす</button></div>`).join('');}
+async function drawThumbs(th){if(th.dataset.th.startsWith('om_'))setTimeout(omiPhotos,0);if(th.dataset.th==='top')setTimeout(heroPhotos,0);if(/^pp\d/.test(th.dataset.th))setTimeout(refreshStamps,0);const arr=(await iget('ph:'+th.dataset.th))||[];const ms=th.closest('.mission');if(ms)ms.querySelector('.clear').hidden=!arr.length;th.innerHTML=arr.map((s,i)=>`<div class="thumb"><img alt="" src="${s}"><button data-del="${th.dataset.th}" data-i="${i}">けす</button></div>`).join('');}
 
 /* ---------- events ---------- */
 app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)return;
  if(t.dataset.go){go(t.dataset.go);return;}
  if(t.dataset.day){day=+t.dataset.day;S.f._day=day;save();route();return;}
- if(t.dataset.c){const k=t.dataset.c;S.c[k]=!S.c[k];save();t.setAttribute('aria-pressed',!!S.c[k]);const b=t.querySelector('.box');if(b)b.textContent=S.c[k]?'✓':'';return;}
+ if(t.dataset.c){const k=t.dataset.c;S.c[k]=!S.c[k];save();t.setAttribute('aria-pressed',!!S.c[k]);if(k.startsWith('om_')){const y=scrollY;route();scrollTo(0,y);return;}const b=t.querySelector('.box');if(b)b.textContent=S.c[k]?'✓':'';return;}
  if(t.classList.contains('hw')){openPad(t);return;}
  if(t.dataset.kb){const ta=$(`[data-t="${t.dataset.kb}"]`);ta.hidden=false;ta.focus();return;}
  if(t.dataset.del){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='ほんとうに けす？';return;}
