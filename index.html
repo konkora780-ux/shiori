@@ -289,6 +289,7 @@ body.tmode .kzin{display:none}
 .ombody{display:flex;flex-direction:column;gap:2px;min-width:0}.omat{align-self:flex-start;background:#e07a1f;color:#fff;border-radius:8px;padding:0 10px;font-weight:700;font-size:15px}.omname{font-size:20px;line-height:1.5}.omwho{color:#4d5672}.omp{font-size:22px;font-weight:800;color:#c0392b}
 .omchk{margin:0!important;min-width:120px}.omsum{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.omsum div{flex:1;min-width:150px;border-radius:14px;background:#fff4e8;padding:10px 14px;font-weight:700}.omsum b{display:block;font-size:26px;color:#c0392b}
 @media (max-width:640px){.om{grid-template-columns:84px 1fr}.omimg{width:84px;height:84px}.omchk{grid-column:1/-1}.tile.wide small{display:none}}
+.ompin{display:flex;align-items:center;gap:6px;font-size:18px}.ompin input{width:130px;font:inherit;font-size:22px;font-weight:800;color:#c0392b;padding:4px 8px;border:2px solid #5b3fd6;border-radius:10px;text-align:right}
 </style>
 
 <div id="app"></div>
@@ -344,7 +345,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/01 07:50';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/01 07:56';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -663,9 +664,9 @@ const mmAdd=h=>S.t?`<div class="mmadd"><input data-maddin="${h}" placeholder="�
 function omiList(){return lns(TXT('omiyage')).map(x=>{const a=x.split('／');return {at:a[0]||'',name:a[1]||'',who:a[2]||'',price:+String(a[3]||'').replace(/[^0-9]/g,'')||0,k:'om_'+(a[1]||'').replace(/《[^》]*》|[\s"'<>&]/g,'')};});}
 V.omiyage=()=>{const L=omiList();const sum=L.reduce((t,o)=>t+o.price,0),got=L.filter(o=>S.c[o.k]).reduce((t,o)=>t+o.price,0);
  return `<div class="sec"><h3>${R('買《か》う 予定《よてい》の お土産《みやげ》')}</h3><p>${R('買《か》えたら「かった」を おそう。')}</p>
- ${S.t?`<p class="mmnote">先生モード：お土産ごとに「写真を えらぶ」で 写真を 入れられます（この iPad の中だけに 保存）。名前や ねだんは 上の「編集する」で かえられます。</p>`:''}
- <div class="omi">${L.map(o=>`<div class="om ${S.c[o.k]?'got':''}"><div class="omimg" data-omimg="${esc(o.k)}">${IC.gift}</div>
-  <div class="ombody"><span class="omat">${R(o.at)}</span><b class="omname">${R(o.name)}</b><span class="omwho">${R('だれに')}：${R(o.who)}</span><span class="omp">${yen(o.price)}</span>
+ ${S.t?`<p class="mmnote">先生モード：ねだんは 数字を 打ちかえると 合計・のこりも 自動で かわります。お土産ごとに「写真を えらぶ」で 写真を 入れられます（この iPad の中だけに 保存）。名前などは 上の「編集する」で かえられます。</p>`:''}
+ <div class="omi">${L.map((o,i)=>`<div class="om ${S.c[o.k]?'got':''}"><div class="omimg" data-omimg="${esc(o.k)}">${IC.gift}</div>
+  <div class="ombody"><span class="omat">${R(o.at)}</span><b class="omname">${R(o.name)}</b><span class="omwho">${R('だれに')}：${R(o.who)}</span>${S.t?`<label class="omp ompin">ねだん <input type="number" inputmode="numeric" min="0" step="1" value="${o.price}" data-omprice="${i}" aria-label="${esc(o.name.replace(/《[^》]*》/g,''))}の ねだん"> 円</label>`:`<span class="omp">${yen(o.price)}</span>`}
   ${S.t?PH(o.k,'写真を えらぶ'):''}</div>
   <button class="chk omchk" data-c="${esc(o.k)}" aria-pressed="${!!S.c[o.k]}"><span class="box">${S.c[o.k]?'✓':''}</span><span>かった</span></button></div>`).join('')}</div>
  <div class="omsum"><div>${R('合計《ごうけい》')}<b>${yen(sum)}</b></div><div>${R('かった ぶん')}<b>${yen(got)}</b></div><div>${R('のこり')}<b>${yen(sum-got)}</b></div></div></div>`;};
@@ -986,7 +987,7 @@ app.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.n){const v=t.inputMode==='numeric'?t.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,''):t.value;if(v!==t.value)t.value=v;S.f[t.dataset.n]=v;save();if(t.dataset.n.startsWith('kz'))kzRefresh();}
 });
 function kzRefresh(){const c=kzCalc();$$('[data-b]').forEach(td=>{const v=c[td.dataset.b];td.textContent=v!=null?yen(v):'';});const s=$('[data-s]'),r=$('[data-r]');if(s){s.textContent=yen(c['s'+day]);r.textContent=yen(c['b'+day]);}}
-app.addEventListener('change',async e=>{const t=e.target;if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
+app.addEventListener('change',async e=>{const t=e.target;if(t.dataset.omprice!=null){const L=lns(TXT('omiyage'));const i=+t.dataset.omprice;const a=(L[i]||'').split('／');while(a.length<4)a.push('');a[3]=String(Math.max(0,Math.round(+t.value||0)));L[i]=a.join('／');S.content=S.content||{};S.content.omiyage=L.join('\n');save();const y=scrollY;route();scrollTo(0,y);return;}if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
  for(const f of t.files){try{a.push(await shrink(f));}catch(err){warn('この 写真は 読みこめませんでした。べつの 写真で ためしてください。');}}await iset('ph:'+k,a);t.value='';drawThumbs($(`[data-th="${k}"]`));});
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=1000,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7));};im.onerror=rej;im.src=u;});}
 let sayBtn=null;
