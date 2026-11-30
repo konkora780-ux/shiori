@@ -337,7 +337,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/11/30 20:46';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/11/30 20:49';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -608,7 +608,7 @@ function say(){return `<button class="say" data-say>よみあげ</button>`;}
 
 /* ---------- pages ---------- */
 const V={};
-V.home=()=>`<div class="hero" id="hero">${skyline()}<div class="heroph" id="heroph"></div>${countdown()}<div class="t wrap"><h1>${R('修学《しゅうがく》旅行《りょこう》のしおり')}</h1><p>${R(HY[0]||'')}<br>${R((HY[1]||'')+'　'+(HY[2]||''))}</p></div></div>
+V.home=()=>`<div class="hero" id="hero">${skyline()}<div class="heroph" id="heroph"></div><div class="t wrap"><h1>${R('修学《しゅうがく》旅行《りょこう》のしおり')}</h1><p>${R(HY[0]||'')}<br>${R((HY[1]||'')+'　'+(HY[2]||''))}</p></div></div>
  <div class="wrap"><div class="menu">${PAGES.map(p=>`<button class="tile ${p[4]?'dark':''}" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b></button>`).join('')}</div>
  <div class="foot">${R('書《か》いたことは この iPad に のこります。')}<br>しおりの内容：${esc(VERSION)}${S.content&&Object.keys(S.content).length?'（この iPad で 先生が 編集ずみ）':''}<br>
  ${S.t?`<details class="edit" open><summary>先生用：トップの 写真</summary><p>行き先の写真などを えらぶと、トップの上に じゅんばんに 大きく出ます（この iPad の中だけに 保存。ネットには 出ません）。けすと 元の イラストに もどります。</p>${PH('top','トップに出す 写真を えらぶ')}</details>
