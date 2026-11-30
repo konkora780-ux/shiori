@@ -299,6 +299,7 @@ body.tmode .kzin{display:none}
 .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.room{border:2px solid #e3c79b;background:#fff8ec;border-radius:14px;padding:8px 12px 12px;font-size:19px;text-align:center}.rno{display:inline-block;font-size:24px;font-weight:800;border:2px solid #8a5a2b;background:#fff;border-radius:10px;padding:0 18px;margin-bottom:6px}
 .omused{align-self:flex-start;margin-top:4px;background:#2f9e44;color:#fff;border-radius:8px;padding:0 10px;font-weight:700;font-size:15px}.om{grid-template-columns:120px 1fr}
 .kzpick{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;padding:6px 8px;border:2px dashed #e07a1f;border-radius:10px;background:#fff8f0;color:#18213a}
+.sched.usjs{grid-template-columns:max-content minmax(0,1fr)}
 </style>
 
 <div id="app"></div>
@@ -354,7 +355,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/01 08:05';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/01 08:09';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -740,7 +741,7 @@ const heads=t=>{const G=[];for(const x of lns(t)){if(x.startsWith('■'))G.push(
 const bigPh=(k,lab)=>`<div class="bigph" data-bigph="${k}"></div>${S.t?`<div class="tonly"><p class="mmnote">${lab}（この iPad の中だけに 保存）</p>${PH(k,'写真を えらぶ')}</div>`:''}`;
 async function fillBig(){for(const el of $$('[data-bigph]')){const a=(await iget('ph:'+el.dataset.bigph))||[];el.innerHTML=a.map(s=>`<img alt="" src="${s}">`).join('');}}
 V.usj=()=>{const rows=tmRows(lns(TXT('usj')));const M=lns(TXT('usjm'));
- return `<div class="sec"><h3>${R('USJの回《まわ》り方《かた》')}　${R('3日目《にちめ》')}</h3><div class="sched">${rows.map((r,i)=>{const k='us_'+i;return `<div class="tm">${r[0]}</div><div><div>${R(r[1])}</div></div><div><button class="done" data-c="${k}" aria-pressed="${!!S.c[k]}">できた</button></div>`;}).join('')}</div></div>
+ return `<div class="sec"><h3>${R('USJの回《まわ》り方《かた》')}　${R('3日目《にちめ》')}</h3><div class="sched usjs">${rows.map(r=>`<div class="tm">${r[0]}</div><div><div>${R(r[1])}</div></div>`).join('')}</div></div>
  <div class="sec"><h3>${R('まわる 順番《じゅんばん》の 地図《ちず》')}</h3>${bigPh('usjmap','先生用：USJの 地図の 写真を 入れられます')}</div>
  <div class="sec"><h3>${R('ミッション')} <span class="scount">${M.filter((m,i)=>S.c['um_'+i]).length} / ${M.length}</span></h3><p>${R('できたら ☑ を 入《い》れよう！')}</p><div class="mm">${M.map((m,i)=>{const k='um_'+i;return `<button class="chk" data-c="${k}" aria-pressed="${!!S.c[k]}"><span class="box">${S.c[k]?'✓':''}</span><span>${R(m)}</span></button>`;}).join('')}</div></div>
  <div class="sec"><h3>${R('乗《の》る人《ひと》・休憩《きゅうけい》')}</h3><div class="grp">${heads(TXT('usjg')).map(([h,l])=>`<div class="gbox"><b>${R(h)}</b>${l.map(x=>`<div>${R(x)}</div>`).join('')}</div>`).join('')}</div></div>
@@ -826,7 +827,7 @@ async function printBlocks(){loadContent();const B=[];const H=(t)=>`<h2 class="p
  for(let i=0;i<PLACES.length;i++){const p=PLACES[i];B.push(`<div class="pblk pplace"><h3>${R(p[0])}</h3><div class="psub">${R(p[1])}</div>${p[2].map(x=>`<div>・${R(x)}</div>`).join('')}<b>しらべたこと</b>${await pImg('pl'+i,110)}<b>しゃしん ミッション：${R(p[3]||'')}</b>${await pPh('pp'+i)}</div>`);}
  {let st='';let n=0;for(let i=0;i<PLACES.length;i++){const on=((await iget('ph:pp'+i))||[]).length>0;if(on)n++;st+=`<div class="pst ${on?'on':''}"><span>${on?'⭐':i+1}</span><b>${R(PLACES[i][0])}</b></div>`;}
  B.push(`<div class="pblk"><b>${R('ミッション スタンプ')}　${n} / ${PLACES.length}</b><div class="psts">${st}</div></div>`);}
- B.push(BR,H('USJの回《まわ》り方《かた》　3日目《にちめ》'));{const rows=tmRows(lns(TXT('usj')));rows.forEach((r,i)=>B.push(`<div class="psc"><span class="ptm">${esc(r[0])}</span><span>${R(r[1])}</span><span class="pdone">${S.c['us_'+i]?'できた ✓':''}</span></div>`));
+ B.push(BR,H('USJの回《まわ》り方《かた》　3日目《にちめ》'));{const rows=tmRows(lns(TXT('usj')));rows.forEach((r,i)=>B.push(`<div class="psc"><span class="ptm">${esc(r[0])}</span><span>${R(r[1])}</span></div>`));
   const M=lns(TXT('usjm'));B.push(`<div class="pblk"><b>${R('ミッション')}</b>${M.map((m,i)=>`<div>${S.c['um_'+i]?'☑':'☐'} ${R(m)}</div>`).join('')}</div>`);
   B.push(`<div class="pblk">${heads(TXT('usjg')).map(([h,l])=>`<div><b>${R(h)}</b>　${l.map(R).join('　')}</div>`).join('')}</div>`);}
  B.push(BR,H('飛行機《ひこうき》の座席《ざせき》'));for(const [h,l] of heads(TXT('zaseki')))B.push(`<div class="pblk"><b>${R(h)}</b>${l.filter(x=>!/^[-－ー]{3,}/.test(x)).map(x=>`<div>${x.split('／').map(R).join('　｜　')}</div>`).join('')}</div>`);
