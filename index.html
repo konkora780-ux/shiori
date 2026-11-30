@@ -300,6 +300,10 @@ body.tmode .kzin{display:none}
 .omused{align-self:flex-start;margin-top:4px;background:#2f9e44;color:#fff;border-radius:8px;padding:0 10px;font-weight:700;font-size:15px}.om{grid-template-columns:120px 1fr}
 .kzpick{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;padding:6px 8px;border:2px dashed #e07a1f;border-radius:10px;background:#fff8f0;color:#18213a}
 .sched.usjs{grid-template-columns:max-content minmax(0,1fr)}
+.umine{border:3px solid #0b84b5;border-radius:16px;padding:12px 14px}.umine h3{color:#0b84b5}
+.umtm{color:#0b84b5;margin-right:10px;font-variant-numeric:tabular-nums}.umchk{grid-template-columns:1fr!important}
+.umr{display:flex;gap:6px;margin-bottom:6px}.umt{width:84px;flex:none}.umx{flex:1;min-width:0}.umt,.umx{font:inherit;font-size:18px;padding:8px;border:2px solid #9fb7d9;border-radius:10px}
+.umb{flex:none;min-width:48px;height:46px;border:2px solid #0b84b5;background:#fff;color:#0b84b5;border-radius:10px;font-size:20px;font-weight:800}.umdel{border-color:#e8455a;color:#e8455a}.umwide{font-size:16px;padding:0 14px}
 </style>
 
 <div id="app"></div>
@@ -355,7 +359,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/01 08:09';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/01 08:10';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -379,6 +383,7 @@ usj:`10:00 入園《にゅうえん》
 16:30 ⑨ ハリウッド・ドリーム・ザ・ライド 利用《りよう》
 17:00 ⑩ ユニバーサル・スタジオ・ストアで お土産《みやげ》購入《こうにゅう》
 18:00 ⑪ 集合《しゅうごう》`,
+usjme:null,
 usjm:`名探偵《めいたんてい》コナン4Dxの ショーを みる
 黄色《きいろ》い車《くるま》の前《まえ》で 写真《しゃしん》を とる
 仲良《なかよ》しショットを とる
@@ -616,6 +621,7 @@ basho:[['basho','行く場所（1行目：名前／2行目：住所／3行目か
 mochimono:[['mochimono','持ち物（1行に1つ。■ではじまる行＝見出し、／のあとはメモ）']],
 furikaeri:[['furi1','1日目の〇をつける項目（1行に1つ）'],['furi2','2日目'],['furi3','3日目'],['furi4','4日目']],
 kozukai:[],
+usjme:[['usjme','わたしの USJ（1行に1つ。「時刻 内容」か 内容だけ）']],
 usj:[['usj','USJの回り方（「時刻 内容」。時刻のない行は 前の行の つづき）'],['usjm','ミッション（1行に1つ）'],['usjg','乗る人・休憩の グループ（■ではじまる行＝見出し、その下に名前）']],
 zaseki:[['zaseki','座席（■行き／■帰り の下に「左の席／右の席」を1行ずつ。「---」で 別の かたまり）'],['zasekirule','飛行機の 中の きまり（1行に1つ）']],
 heya:[['heyainfo','ホテル（1行目：名前／2行目：住所／3行目から：お知らせ）'],['heya','部屋割り（■部屋番号、その下に 名前）']],
@@ -623,7 +629,7 @@ omiyage:[['omiyage','お土産（1行に1つ：買う場所／お土産の名前
 shiki:[['shiki1','出発式（1行目：題名／2行目：司会：名前／あとは「項目／名前」）'],['shiki2','帰校式']],
 renraku:[['renraku','緊急連絡先（■エリア名、そのあと「名前／住所／電話番号」。エリアの間は空行）']]
 };
-const TXT=k=>(S.content&&S.content[k]!=null)?S.content[k]:DEF[k];
+const TXT=k=>(S.content&&S.content[k]!=null)?S.content[k]:(k==='usjme'?TXT('usj'):DEF[k]);
 const lns=t=>t.split('\n').map(x=>x.trim()).filter(Boolean);
 const blocks=t=>t.split(/\n\s*\n/).map(lns).filter(b=>b.length);
 let DAYS,RULE_ALL,RULE_DET,RULE_END,GOALS,PLACES,MOCHI,FURI,SHIKI,TELS,HY;
@@ -644,6 +650,7 @@ function loadContent(){
 
 /* ---------- icons ---------- */
 const IC={
+check:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="6" width="28" height="28" rx="5"/><path d="M13 20l5 5 10-11"/></svg>',
 globe:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><circle cx="20" cy="20" r="15"/><path d="M5 20h30M20 5c-6 8-6 22 0 30M20 5c6 8 6 22 0 30M8 12h24M8 28h24"/></svg>',
 plane:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M20 4c2 0 3 2 3 5v8l13 7v4l-13-3v7l4 3v3l-7-2-7 2v-3l4-3v-7L4 28v-4l13-7V9c0-3 1-5 3-5z"/></svg>',
 bed:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M4 10v24M4 26h32v8M36 26v-6a4 4 0 0 0-4-4H18v10"/><circle cx="11" cy="20" r="3.5"/></svg>',
@@ -666,6 +673,7 @@ const PAGES=[
  ['nittei','日程《にってい》','cal','#e8455a'],
  ['basho','行《い》く場所《ばしょ》','pin','#7a4fd6'],
  ['usj','USJの回《まわ》り方《かた》','globe','#0b84b5'],
+ ['usjme','わたしの USJ','check','#12a4a0'],
  ['zaseki','飛行機《ひこうき》の座席《ざせき》','plane','#3b5bdb'],
  ['heya','ホテルの部屋割《へやわ》り','bed','#8a5a2b'],
  ['mochimono','持《も》ち物《もの》','bag','#ffc21a',1],
@@ -740,6 +748,16 @@ const tmRows=l=>l.map(x=>{const m=x.match(/^(\d{1,2}[:：]\d{2})\s*(.*)$/);retur
 const heads=t=>{const G=[];for(const x of lns(t)){if(x.startsWith('■'))G.push([x.slice(1),[]]);else{if(!G.length)G.push(['',[]]);G[G.length-1][1].push(x);}}return G;};
 const bigPh=(k,lab)=>`<div class="bigph" data-bigph="${k}"></div>${S.t?`<div class="tonly"><p class="mmnote">${lab}（この iPad の中だけに 保存）</p>${PH(k,'写真を えらぶ')}</div>`:''}`;
 async function fillBig(){for(const el of $$('[data-bigph]')){const a=(await iget('ph:'+el.dataset.bigph))||[];el.innerHTML=a.map(s=>`<img alt="" src="${s}">`).join('');}}
+const umeRows=()=>tmRows(lns(TXT('usjme')));
+const umeKey=r=>'ue_'+(r[0]+r[1]).replace(/《[^》]*》|[\s"'<>&]/g,'');
+function umeSave(rows){S.content=S.content||{};S.content.usjme=rows.map(r=>(r[0]?r[0]+' ':'')+r[1]).join('\n')||' ';save();}
+V.usjme=()=>{const rows=umeRows();const n=rows.filter(r=>S.c[umeKey(r)]).length;
+ return `<div class="sec umine"><h3>${R('わたしの USJ')}　${R('3日目《にちめ》')} <span class="scount">${n} / ${rows.length}</span></h3><p>${R('できたら ☑ を 入《い》れよう！')}</p>
+ ${S.t?`<p class="mmnote">先生モード：時刻（なくてもよい）と 内容を 打ちかえると すぐ 保存されます。＋ で 下に 1行 たす、× で けす。ふりがなは 漢字《よみ》。</p>
+ <div class="umed">${rows.map((r,i)=>`<div class="umr"><input class="umt" data-umt="${i}" value="${esc(r[0])}" placeholder="時刻" aria-label="時刻" inputmode="numeric"><input class="umx" data-umx="${i}" value="${esc(r[1])}" aria-label="内容"><button class="umb" data-umadd="${i}" aria-label="下に 1行 たす">＋</button><button class="umb umdel" data-umdel="${i}" aria-label="けす">×</button></div>`).join('')}
+ <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button class="umb umwide" data-umadd="${rows.length-1}">＋ さいごに 1行 たす</button><button class="umb umwide" data-umreset>全体の 回り方を コピーして やりなおす</button></div></div>`
+ :`<div class="mm umchk">${rows.map(r=>{const k=umeKey(r);return `<button class="chk" data-c="${esc(k)}" aria-pressed="${!!S.c[k]}"><span class="box">${S.c[k]?'✓':''}</span><span>${r[0]?`<b class="umtm">${r[0]}</b>`:''}${R(r[1])}</span></button>`;}).join('')}</div>`}</div>
+ <div class="sec">${HW('memo_usjme',2.4,3,'メモ')}</div>`;};
 V.usj=()=>{const rows=tmRows(lns(TXT('usj')));const M=lns(TXT('usjm'));
  return `<div class="sec"><h3>${R('USJの回《まわ》り方《かた》')}　${R('3日目《にちめ》')}</h3><div class="sched usjs">${rows.map(r=>`<div class="tm">${r[0]}</div><div><div>${R(r[1])}</div></div>`).join('')}</div></div>
  <div class="sec"><h3>${R('まわる 順番《じゅんばん》の 地図《ちず》')}</h3>${bigPh('usjmap','先生用：USJの 地図の 写真を 入れられます')}</div>
@@ -830,6 +848,7 @@ async function printBlocks(){loadContent();const B=[];const H=(t)=>`<h2 class="p
  B.push(BR,H('USJの回《まわ》り方《かた》　3日目《にちめ》'));{const rows=tmRows(lns(TXT('usj')));rows.forEach((r,i)=>B.push(`<div class="psc"><span class="ptm">${esc(r[0])}</span><span>${R(r[1])}</span></div>`));
   const M=lns(TXT('usjm'));B.push(`<div class="pblk"><b>${R('ミッション')}</b>${M.map((m,i)=>`<div>${S.c['um_'+i]?'☑':'☐'} ${R(m)}</div>`).join('')}</div>`);
   B.push(`<div class="pblk">${heads(TXT('usjg')).map(([h,l])=>`<div><b>${R(h)}</b>　${l.map(R).join('　')}</div>`).join('')}</div>`);}
+ B.push(H('わたしの USJ'),`<div class="pblk">${umeRows().map(r=>`<div>${S.c[umeKey(r)]?'☑':'☐'} ${esc(r[0])} ${R(r[1])}</div>`).join('')}</div>`);
  B.push(BR,H('飛行機《ひこうき》の座席《ざせき》'));for(const [h,l] of heads(TXT('zaseki')))B.push(`<div class="pblk"><b>${R(h)}</b>${l.filter(x=>!/^[-－ー]{3,}/.test(x)).map(x=>`<div>${x.split('／').map(R).join('　｜　')}</div>`).join('')}</div>`);
  B.push(`<div class="pblk">${lns(TXT('zasekirule')).map(x=>`<div>・${R(x)}</div>`).join('')}</div>`);
  {const I=lns(TXT('heyainfo'));B.push(H('ホテルの部屋割《へやわ》り'),`<div class="pblk"><b>${R(I[0]||'')}</b>　${R(I[1]||'')}${I.slice(2).map(x=>`<div>${R(x)}</div>`).join('')}</div>`);
@@ -1037,7 +1056,7 @@ async function drawThumbs(th){if(/^(usjmap|heyamap)$/.test(th.dataset.th))setTim
 app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)return;
  if(t.dataset.go){go(t.dataset.go);return;}
  if(t.dataset.day){day=+t.dataset.day;S.f._day=day;save();route();return;}
- if(t.dataset.c){const k=t.dataset.c;S.c[k]=!S.c[k];save();t.setAttribute('aria-pressed',!!S.c[k]);if(k.startsWith('um_')){const y=scrollY;route();scrollTo(0,y);return;}const b=t.querySelector('.box');if(b)b.textContent=S.c[k]?'✓':'';return;}
+ if(t.dataset.c){const k=t.dataset.c;S.c[k]=!S.c[k];save();t.setAttribute('aria-pressed',!!S.c[k]);if(k.startsWith('um_')||k.startsWith('ue_')){const y=scrollY;route();scrollTo(0,y);return;}const b=t.querySelector('.box');if(b)b.textContent=S.c[k]?'✓':'';return;}
  if(t.classList.contains('hw')){openPad(t);return;}
  if(t.dataset.kb){const ta=$(`[data-t="${t.dataset.kb}"]`);ta.hidden=false;ta.focus();return;}
  if(t.dataset.del){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='ほんとうに けす？';return;}
@@ -1054,6 +1073,9 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
  if(t.dataset.rd){openReader(GT(t.dataset.rd),t.dataset.rd==='sk_kanso');return;}
  if(t.hasAttribute('data-say')){speak(t.closest('.sec'),t);return;}
  if(t.dataset.feel!=null){const k='feel'+t.dataset.fd;S.f[k]=S.f[k]===t.dataset.feel?'':t.dataset.feel;save();$$(`[data-fd="${t.dataset.fd}"]`).forEach(b=>b.setAttribute('aria-pressed',S.f[k]===b.dataset.feel));return;}
+ if(t.dataset.umadd!=null){const rows=umeRows();rows.splice(+t.dataset.umadd+1,0,['','（あたらしい 予定）']);umeSave(rows);const y=scrollY;route();scrollTo(0,y);setTimeout(()=>$(`[data-umx="${+t.dataset.umadd+1}"]`)?.select(),50);return;}
+ if(t.dataset.umdel!=null){const rows=umeRows();rows.splice(+t.dataset.umdel,1);umeSave(rows.length?rows:[['','（予定）']]);const y=scrollY;route();scrollTo(0,y);return;}
+ if(t.hasAttribute('data-umreset')){if(!confirm('わたしの 回り方を 全体と 同じに もどします。いいですか？'))return;delete S.content.usjme;save();const y=scrollY;route();scrollTo(0,y);return;}
  if(t.dataset.mdel!=null){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='けす？';setTimeout(()=>{t.classList.remove('arm');t.textContent='×';},4000);return;}mochiEdit('del',+t.dataset.mdel);return;}
  if(t.dataset.madd!=null){const inp=t.parentNode.querySelector('input');const v=inp.value.trim();if(!v){inp.focus();return;}mochiEdit('add',+t.dataset.madd,v);return;}
  if(t.id==='showgo'){openShow();return;}
@@ -1075,7 +1097,7 @@ app.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.n){const v=t.inputMode==='numeric'?t.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,''):t.value;if(v!==t.value)t.value=v;S.f[t.dataset.n]=v;save();if(t.dataset.n.startsWith('kz'))kzRefresh();}
 });
 function kzRefresh(){const c=kzCalc();$$('[data-b]').forEach(td=>{const v=c[td.dataset.b];td.textContent=v!=null?yen(v):'';});const s=$('[data-s]'),r=$('[data-r]');if(s){s.textContent=yen(c['s'+day]);r.textContent=yen(c['b'+day]);}}
-app.addEventListener('change',async e=>{const t=e.target;if(t.dataset.kzpick){if(t.value){S.f[t.dataset.kzpick]=t.value;save();const y=scrollY;route();scrollTo(0,y);}return;}if(t.dataset.omprice!=null){const L=lns(TXT('omiyage'));const i=+t.dataset.omprice;const a=(L[i]||'').split('／');while(a.length<4)a.push('');a[3]=String(Math.max(0,Math.round(+t.value||0)));L[i]=a.join('／');S.content=S.content||{};S.content.omiyage=L.join('\n');save();const y=scrollY;route();scrollTo(0,y);return;}if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
+app.addEventListener('change',async e=>{const t=e.target;if(t.dataset.umt!=null||t.dataset.umx!=null){const rows=umeRows();const i=+(t.dataset.umt??t.dataset.umx);if(rows[i]){if(t.dataset.umt!=null)rows[i][0]=t.value.trim().replace('：',':');else rows[i][1]=t.value.trim()||'　';umeSave(rows);}return;}if(t.dataset.kzpick){if(t.value){S.f[t.dataset.kzpick]=t.value;save();const y=scrollY;route();scrollTo(0,y);}return;}if(t.dataset.omprice!=null){const L=lns(TXT('omiyage'));const i=+t.dataset.omprice;const a=(L[i]||'').split('／');while(a.length<4)a.push('');a[3]=String(Math.max(0,Math.round(+t.value||0)));L[i]=a.join('／');S.content=S.content||{};S.content.omiyage=L.join('\n');save();const y=scrollY;route();scrollTo(0,y);return;}if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
  for(const f of t.files){try{a.push(await shrink(f));}catch(err){warn('この 写真は 読みこめませんでした。べつの 写真で ためしてください。');}}await iset('ph:'+k,a);t.value='';drawThumbs($(`[data-th="${k}"]`));});
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=1000,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7));};im.onerror=rej;im.src=u;});}
 let sayBtn=null;
