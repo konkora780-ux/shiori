@@ -228,7 +228,7 @@ body.tmode .kzin{display:none}
 .tel .num a{color:var(--sky);text-decoration:underline}
 #nodb{background:#e8455a;color:#fff;font-weight:700;padding:10px 16px;text-align:center;position:sticky;top:0;z-index:40}
 .bkin{display:inline-block;cursor:pointer}.bkin input{display:none}
-.feel{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.feel{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}@media (max-width:640px){.feel{grid-template-columns:repeat(2,1fr)}}
 .fc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border:3px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);font-size:20px}
 .fc .e{font-size:60px;line-height:1.1}
 .fc[aria-pressed=true]{border-color:var(--coral);background:#fff1f3;box-shadow:0 0 0 3px #e8455a55}
@@ -338,7 +338,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/11/30 20:53';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/01 07:41';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -654,7 +654,7 @@ function mochiEdit(op,li,text){const L=lns(TXT('mochimono'));let n=0;const it=L.
  S.content=S.content||{};S.content.mochimono=it.map(o=>o.x).join('\n');
  for(const k of Object.keys(S.c))if(/^mm\d+$/.test(k))delete S.c[k];n=0;for(const o of it)if(!o.h){if(o.c)S.c['mm'+n]=true;n++;}
  save();const y=scrollY;route();scrollTo(0,y);}
-const KIMOCHI=[['😄','たのしい'],['😊','うれしい'],['🙂','ふつう'],['😲','びっくり'],['😪','つかれた'],['😢','かなしい']];
+const KIMOCHI=[['😄','たのしい'],['😊','うれしい'],['🙂','ふつう'],['😲','びっくり'],['😪','つかれた'],['😢','かなしい'],['🤩','わくわく'],['😋','おいしい'],['💪','がんばった'],['😌','ほっとした']];
 const feelHTML=d=>`<div class="sec"><h3>${R('きょうの きもち')}</h3><p>${R('いまの きもちに いちばん ちかい 絵《え》を 1つ えらぼう。')}</p><div class="feel">${KIMOCHI.map(([e,t],j)=>`<button class="fc" data-feel="${j}" data-fd="${d}" aria-pressed="${S.f['feel'+d]===String(j)}"><span class="e" aria-hidden="true">${e}</span><b>${t}</b></button>`).join('')}</div></div>`;
 V.furikaeri=()=>`<button class="showbtn" id="showgo">📺 ${R('発表《はっぴょう》モード（報告会《ほうこくかい》用《よう》）')}</button><div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
  <div class="sec"><h3>${R('振《ふ》り返《かえ》り')}　${day}日目</h3><p>${R('☆楽《たの》しかったことに 〇をつけよう。')}</p><div class="mm">${FURI[day-1].map((m,i)=>{const k=`fr${day}_${i}`;return `<button class="chk" data-c="${k}" aria-pressed="${!!S.c[k]}"><span class="maru"></span><span>${R(m)}</span></button>`}).join('')}</div></div>
