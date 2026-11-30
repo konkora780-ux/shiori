@@ -226,6 +226,8 @@ body.tmode .kbt[data-t]{display:block!important;border-color:#5b3fd6;border-styl
 .kzin{display:block;width:100%;margin-top:4px;font:inherit;font-size:20px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
 body.tmode .kzin{display:none}
 .tel .num a{color:var(--sky);text-decoration:underline}
+#nodb{background:#e8455a;color:#fff;font-weight:700;padding:10px 16px;text-align:center;position:sticky;top:0;z-index:40}
+.bkin{display:inline-block;cursor:pointer}.bkin input{display:none}
 </style>
 
 <div id="app"></div>
@@ -268,7 +270,9 @@ let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localSto
 const mem={};let dbp=null;
 function db(){if(dbp)return dbp;dbp=new Promise(res=>{try{const r=indexedDB.open('shiori-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(e){res(null);}});return dbp;}
 async function iget(k){const d=await db();if(!d)return mem[k];return new Promise(res=>{try{const q=d.transaction('img').objectStore('img').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(mem[k]);}catch(e){res(mem[k]);}});}
-async function iset(k,v){mem[k]=v;const d=await db();if(!d)return true;
+const NODB='この 画面では 手書きや 写真を 保存できません（プライベートブラウズ・保存の制限など）。ふつうの Safari で開くか、先生に 知らせてください。';
+db().then(d=>{if(d)return;const b=document.createElement('div');b.id='nodb';b.setAttribute('role','alert');b.textContent='⚠ '+NODB;document.body.prepend(b);});
+async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return false;}
  return new Promise(res=>{const ng=()=>{warn(FULL.replace(/《[^》]*》/g,''));res(false);};try{const tx=d.transaction('img','readwrite');const st=tx.objectStore('img');v==null?st.delete(k):st.put(v,k);tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=ng;}catch(e){ng();}});}
 
 /* ================================================================
@@ -279,7 +283,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d)return true;
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/11/30 19:45';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/11/30 19:52';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -558,6 +562,8 @@ V.home=()=>`<div class="hero">${skyline()}<div class="t wrap"><h1>${R('修学《
  <div class="row"><button id="copy" class="sub">コピーする</button></div>
  <label for="imp">② ほかの iPad では、ここに貼りつけて「読みこむ」</label><textarea id="imp" rows="3"></textarea>
  <div class="row"><button id="doimp">読みこむ</button><span id="impmsg"></span></div></details>
+ <details class="edit"><summary>先生用：記録の バックアップ（書き出し・もどす）</summary><p>この iPad の 記録（文字・手書き・写真・チェック）を 1つのファイルに 保存します。iPad が こわれたときや、ほかの iPad に 記録を うつすときに 使います。旅行の前と、毎日の夜に 書き出しておくと 安心です。</p>
+ <div class="row"><button id="bkout" class="sub">記録を ファイルに 書き出す</button> <label class="sub bkin">ファイルから もどす<input type="file" id="bkin" accept=".json,application/json"></label></div><p id="bkmsg"></p></details>
  <div class="pdf"><button id="mkpdf">しおり一式を PDF にする（印刷用）</button><span id="pdfmsg"></span></div>
  <button class="reset" id="reset">ぜんぶ けす（はじめから）</button>`:`<button class="reset" id="tmode" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation">${R('先生《せんせい》モード（長《なが》おし）')}</button>`}</div></div>`;
 V.hyoushi=()=>`<div class="sec"><h3>${R(HY[0]||'')}</h3>
@@ -730,6 +736,22 @@ function rdSay(){if(RD.speaking){rdStop();return;}const t=rdKana(RD.ch[RD.i]||''
 function trapKeys(box,onEsc){box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();onEsc();return;}if(e.key!=='Tab')return;
  const f=[...box.querySelectorAll('button,input,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&!x.hidden&&x.offsetParent!==null);if(!f.length)return;
  const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}else if(!box.contains(document.activeElement)){e.preventDefault();a.focus();}});}
+/* ---------- 記録のバックアップ ---------- */
+async function iall(){const d=await db();if(!d)return {...mem};return new Promise(res=>{const o={};try{const q=d.transaction('img').objectStore('img').openCursor();q.onsuccess=()=>{const c=q.result;if(c){o[c.key]=c.value;c.continue();}else res(o);};q.onerror=()=>res(o);}catch(e){res(o);}});}
+async function backupOut(msg){msg.textContent='じゅんび中…';try{
+ const data=JSON.stringify({app:'shiori2026osaka',v:1,date:new Date().toISOString(),S,img:await iall()});
+ const d=new Date(),pad=n=>String(n).padStart(2,'0');const name=`shiori_kiroku_${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+ const blob=new Blob([data],{type:'application/json'});const dl=window.claude?.use?await window.claude.use('downloads').catch(()=>null):null;
+ if(dl){await dl.save({filename:name,data:blob});}
+ else{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}}
+ msg.textContent=`書き出しました（${Math.round(blob.size/1024)}KB）。「ファイル」アプリなどに 保存してください。`;}
+ catch(e){msg.textContent=e&&(e.name==='AbortError'||e.code==='declined')?'書き出しを やめました。':'書き出せませんでした。もう一度 ためしてください。';}}
+async function backupIn(file,msg){try{const o=JSON.parse(await file.text());if(!o||o.app!=='shiori2026osaka'||!o.S)throw 0;
+ if(!confirm('このファイルの 記録で、いまの iPad の 記録を 上書きします。よろしいですか？'))return;
+ S=o.S;S.t=true;localStorage.setItem(KEY,JSON.stringify(S));let ng=0;for(const [k,v] of Object.entries(o.img||{}))if(!await iset(k,v))ng++;
+ route();const m2=$('#bkmsg');if(m2){m2.textContent=ng?'一部 もどせませんでした（容量が たりない可能性）。':'もどしました。';m2.closest('details').open=true;}}
+ catch(e){msg.textContent='このファイルは 読みこめませんでした（しおりの 記録ファイルを えらんでください）。';}}
 /* ---------- render & routing ---------- */
 const app=$('#app');
 {const u=document.createElement('div');u.id='upd';u.textContent='更新 '+UPDATED;document.body.appendChild(u);}
@@ -766,8 +788,10 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
  if(t.id==='doimp'){try{const o=JSON.parse($('#imp').value);if(typeof o!=='object'||!o)throw 0;const c={};for(const k in o)if(k in DEF&&typeof o[k]==='string')c[k]=o[k];S.content=c;save();route();}catch(e){$('#impmsg').textContent='読みこめませんでした。コピーした文字を そのまま 貼りつけてください。';}return;}
  if(t.dataset.rd){openReader(GT(t.dataset.rd),t.dataset.rd==='sk_kanso');return;}
  if(t.hasAttribute('data-say')){speak(t.closest('.sec'),t);return;}
- if(t.id==='reset'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど おすと ぜんぶ きえます';return;}
-  S={f:{},c:{},content:{},t:true};save();try{indexedDB.deleteDatabase('shiori-img');}catch(e){}for(const k in mem)delete mem[k];dbp=null;day=1;route();}
+ if(t.id==='bkout'){backupOut($('#bkmsg'));return;}
+ if(t.id==='reset'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど おすと ぜんぶ きえます';clearTimeout(t._tm);t._tm=setTimeout(()=>{t.classList.remove('arm');t.textContent='ぜんぶ けす（はじめから）';},5000);return;}
+  if(!confirm('この iPad の 記録（文字・手書き・写真）を ぜんぶ けします。もとに もどせません。\n（先に「記録を ファイルに 書き出す」で バックアップすることを おすすめします）\n\n本当に けしますか？')){t.classList.remove('arm');t.textContent='ぜんぶ けす（はじめから）';return;}
+  S={f:{},c:{},content:{},t:true};save();{const old=dbp;dbp=null;Promise.resolve(old).then(d=>{try{d&&d.close();}catch(e){}try{indexedDB.deleteDatabase('shiori-img');}catch(e){}});}for(const k in mem)delete mem[k];day=1;route();}
 });
 /* 先生モード：ボタンを2秒 長おしで 切りかえ */
 let lpT=null;
@@ -782,7 +806,7 @@ app.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.n){const v=t.inputMode==='numeric'?t.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,''):t.value;if(v!==t.value)t.value=v;S.f[t.dataset.n]=v;save();if(t.dataset.n.startsWith('kz'))kzRefresh();}
 });
 function kzRefresh(){const c=kzCalc();$$('[data-b]').forEach(td=>{const v=c[td.dataset.b];td.textContent=v!=null?yen(v):'';});const s=$('[data-s]'),r=$('[data-r]');if(s){s.textContent=yen(c['s'+day]);r.textContent=yen(c['b'+day]);}}
-app.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
+app.addEventListener('change',async e=>{const t=e.target;if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
  for(const f of t.files){try{a.push(await shrink(f));}catch(err){warn('この 写真は 読みこめませんでした。べつの 写真で ためしてください。');}}await iset('ph:'+k,a);t.value='';drawThumbs($(`[data-th="${k}"]`));});
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=1000,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7));};im.onerror=rej;im.src=u;});}
 let sayBtn=null;
@@ -1293,9 +1317,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
 <script>
 if('serviceWorker' in navigator){
- // 新しい版が届いたら 1回だけ 自動で読みこみなおす
- const had=!!navigator.serviceWorker.controller;let done=false;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload();}});
+ // 新しい版が届いたら、書いている途中で消えないよう 自動では読みこみなおさず、お知らせを出す（次に開いたときにも反映される）
+ const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||document.getElementById('upbar'))return;
+  const b=document.createElement('button');b.id='upbar';b.textContent='新しい版が あります（書きおわったら ここを タップで 更新）';
+  b.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:45;background:#1f6fe0;color:#fff;border:0;border-radius:14px;padding:12px 18px;font-weight:700;font-size:16px;box-shadow:0 4px 16px #0003;max-width:92vw';
+  b.onclick=()=>location.reload();document.body.appendChild(b);});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{});});}).catch(()=>{});}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
 </script>
