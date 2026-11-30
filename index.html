@@ -276,7 +276,8 @@ body.tmode .kzin{display:none}
 .mmadd{display:flex;gap:8px;margin:2px 0 10px}.mmadd input{flex:1;min-width:0;font:inherit;font-size:18px;padding:8px 10px;border:2px dashed #5b3fd6;border-radius:10px}.mmadd button{border:0;background:#5b3fd6;color:#fff;border-radius:10px;padding:8px 16px;font-weight:700;font-size:17px;white-space:nowrap}
 .mmnote{color:#5b3fd6;font-weight:700}
 .heroph{position:absolute;inset:0}.heroph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s}.heroph img.on{opacity:1}
-.hero.hasph{height:min(48vh,400px)}.hero.hasph>svg{display:none}
+.hero.hasph{height:min(56vh,52vw)}.hero.hasph .t{top:auto;bottom:12px}.hero.hasph h1{font-size:clamp(22px,3.4vw,34px)}.hero.hasph p{font-size:14px}.hero.hedit{touch-action:none;cursor:grab}.hero.hedit .t{pointer-events:none;opacity:.55}.hero.hedit .heroph img{transition:none}
+.hpctl{position:absolute;z-index:3;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;background:rgba(255,255,255,.92);border-radius:14px;padding:6px 8px;max-width:calc(100% - 20px)}.hpctl button{min-width:44px;height:44px;border:2px solid #5b3fd6;background:#fff;color:#5b3fd6;border-radius:10px;font-weight:800;font-size:18px;padding:0 8px}.hpctl b{min-width:44px;text-align:center}.hphint{font-weight:700;color:#5b3fd6;font-size:14px;width:100%;text-align:right}.hero.hasph>svg{display:none}
 .hero.hasph::after{content:'';position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,rgba(0,0,0,.35));pointer-events:none}
 .cd{position:absolute;z-index:2;right:16px;bottom:14px;background:#ff5a36;color:#fff;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:20px;border-radius:999px;padding:6px 18px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .cd b{font-size:32px;margin:0 2px}.cd rt{color:#fff}
@@ -337,7 +338,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/11/30 20:49';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/11/30 20:53';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -891,10 +892,24 @@ const TRIP=[2026,11,8],TRIPN=4;
 function countdown(){const t=new Date();t.setHours(0,0,0,0);const d=Math.round((new Date(...TRIP)-t)/864e5);
  if(d>0)return `<div class="cd">${R('修学《しゅうがく》旅行《りょこう》まで')} あと <b>${d}</b> 日</div>`;
  if(d>-TRIPN)return `<div class="cd">きょうは <b>${1-d}</b> ${R('日目《にちめ》')}！</div>`;return '';}
-let heroTimer=0;
-async function heroPhotos(){clearInterval(heroTimer);const box=$('#heroph');if(!box)return;const a=(await iget('ph:top'))||[];
- $('#hero')?.classList.toggle('hasph',a.length>0);box.innerHTML=a.map((s,i)=>`<img alt="" src="${s}" class="${i?'':'on'}">`).join('');
- if(a.length>1){let i=0;heroTimer=setInterval(()=>{const im=box.querySelectorAll('img');if(!im.length||!document.body.contains(box)){clearInterval(heroTimer);return;}im[i].classList.remove('on');i=(i+1)%im.length;im[i].classList.add('on');},5000);}}
+let heroTimer=0,heroI=0;
+const HP=i=>{S.f.heropos=S.f.heropos||[];return S.f.heropos[i]||{x:50,y:50,z:1};};
+function heroStyle(im,i){const q=HP(i);im.style.objectPosition=`${q.x}% ${q.y}%`;im.style.transformOrigin=`${q.x}% ${q.y}%`;im.style.transform=`scale(${q.z})`;}
+function heroShow(i){const im=$$('#heroph img');if(!im.length)return;heroI=(i+im.length)%im.length;im.forEach((x,k)=>x.classList.toggle('on',k===heroI));const n=$('#hpn');if(n)n.textContent=`${heroI+1} / ${im.length}`;}
+async function heroPhotos(){clearInterval(heroTimer);const box=$('#heroph');if(!box)return;const a=(await iget('ph:top'))||[];const hero=$('#hero');
+ hero.classList.toggle('hasph',a.length>0);hero.classList.toggle('hedit',!!S.t&&a.length>0);
+ box.innerHTML=a.map((s,i)=>`<img alt="" src="${s}">`).join('');box.querySelectorAll('img').forEach(heroStyle);
+ $('#hpctl')?.remove();
+ if(S.t&&a.length)hero.insertAdjacentHTML('beforeend',`<div id="hpctl" class="hpctl"><span class="hphint">写真を ドラッグして 位置を あわせる</span><button data-hp="prev" aria-label="まえの写真">◀</button><b id="hpn"></b><button data-hp="next" aria-label="つぎの写真">▶</button><button data-hp="in" aria-label="大きく">＋</button><button data-hp="out" aria-label="小さく">－</button><button data-hp="reset">もとに もどす</button></div>`);
+ heroShow(Math.min(heroI,a.length-1));
+ if(!S.t&&a.length>1)heroTimer=setInterval(()=>{if(!document.body.contains(box)){clearInterval(heroTimer);return;}heroShow(heroI+1);},5000);}
+function heroSet(f){const q={...HP(heroI)};f(q);q.x=Math.max(0,Math.min(100,q.x));q.y=Math.max(0,Math.min(100,q.y));q.z=Math.max(1,Math.min(3,Math.round(q.z*10)/10));S.f.heropos[heroI]=q;save();const im=$$('#heroph img')[heroI];if(im)heroStyle(im,heroI);}
+let hdrag=null;
+app.addEventListener('pointerdown',e=>{const h=e.target.closest('#hero.hedit');if(!h||e.target.closest('#hpctl'))return;e.preventDefault();hdrag={x:e.clientX,y:e.clientY,w:h.clientWidth,h:h.clientHeight,id:e.pointerId};h.setPointerCapture?.(e.pointerId);});
+app.addEventListener('pointermove',e=>{if(!hdrag||e.pointerId!==hdrag.id)return;const dx=e.clientX-hdrag.x,dy=e.clientY-hdrag.y;hdrag.x=e.clientX;hdrag.y=e.clientY;const z=HP(heroI).z;heroSet(q=>{q.x-=dx/hdrag.w*100/z*1.5;q.y-=dy/hdrag.h*100/z*1.5;});});
+['pointerup','pointercancel'].forEach(t=>app.addEventListener(t,()=>{hdrag=null;}));
+app.addEventListener('click',e=>{const b=e.target.closest('[data-hp]');if(!b)return;const v=b.dataset.hp;
+ if(v==='prev')heroShow(heroI-1);else if(v==='next')heroShow(heroI+1);else if(v==='in')heroSet(q=>q.z+=.2);else if(v==='out')heroSet(q=>q.z-=.2);else heroSet(q=>{q.x=50;q.y=50;q.z=1;});});
 async function hydrate(){heroPhotos();
  $$('.hw').forEach(applyGuide);
  for(const el of $$('.hw')){const v=await iget('hw:'+el.dataset.k);if(v){el.classList.add('written');el.querySelector('.ph').hidden=true;el.querySelector('img')?.remove();el.insertAdjacentHTML('beforeend',`<img alt="">`);el.querySelector('img').src=v;}}
@@ -909,7 +924,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
  if(t.classList.contains('hw')){openPad(t);return;}
  if(t.dataset.kb){const ta=$(`[data-t="${t.dataset.kb}"]`);ta.hidden=false;ta.focus();return;}
  if(t.dataset.del){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='ほんとうに けす？';return;}
-  const k=t.dataset.del;iget('ph:'+k).then(a=>{a=a||[];a.splice(+t.dataset.i,1);return iset('ph:'+k,a);}).then(()=>drawThumbs($(`[data-th="${k}"]`)));return;}
+  const k=t.dataset.del;if(k==='top'&&S.f.heropos){S.f.heropos.splice(+t.dataset.i,1);save();}iget('ph:'+k).then(a=>{a=a||[];a.splice(+t.dataset.i,1);return iset('ph:'+k,a);}).then(()=>drawThumbs($(`[data-th="${k}"]`)));return;}
  if(t.hasAttribute('data-kzadd')){S.f['kzn'+day]=kzN(day)+1;save();const y=scrollY;route();scrollTo(0,y);return;}
  if(t.hasAttribute('data-kzdel')){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど 押すと けします';return;}const n=kzN(day)-1;const r=n;delete S.f[`kz${day}_${r}_a`];delete S.f[`kz${day}_${r}_n`];iset('hw:'+`kz${day}_${r}_a`,null);iset('hw:'+`kz${day}_${r}_n`,null);S.f['kzn'+day]=n;save();const y=scrollY;route();scrollTo(0,y);return;}
  if(t.id==='mkpdf'){makePDF(t,$('#pdfmsg'));return;}
