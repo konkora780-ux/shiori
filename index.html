@@ -126,6 +126,15 @@ ol.plain,ul.plain{list-style:none;margin:0;padding:0}
 #pad .sw{width:44px;height:44px;border-radius:50%!important;padding:0!important}
 #pad .ok{background:#1f6fe0!important;color:#fff!important;border-color:#1f6fe0!important;margin-left:auto}
 #pad .padlab{width:100%;font-weight:700;font-size:16px}
+#pad .nav1{display:flex;gap:12px;align-items:center;justify-content:center;padding:10px 14px 0;color:#18213a;flex-wrap:wrap}
+#pad .nav1 button{border:2px solid #1f6fe0;background:#fff;color:#1f6fe0;border-radius:14px;padding:8px 20px;font-weight:700;font-size:20px;min-height:52px}
+#pad .nav1 button:disabled{opacity:.35}
+#pad .nav1 #clr1{border-color:#c9d3e6;color:#18213a;font-size:16px}
+#cnt{font-size:24px;font-weight:700;min-width:5em;text-align:center;font-variant-numeric:tabular-nums}
+#strip{display:flex;gap:4px;overflow-x:auto;padding:8px 14px 0;justify-content:safe center}
+#strip b{flex:none;width:40px;height:40px;display:grid;place-items:center;border:2px solid #c9d3e6;border-radius:8px;background:#fff;color:#9aa6bd;font:600 22px "Klee One",serif;cursor:pointer}
+#strip b.done{background:#dceaff;color:#18213a}
+#strip b.now{border-color:#e8455a;border-width:3px}
 #pad .area2{flex:1;display:grid;place-items:center;padding:16px}
 #cvw{position:relative;background-color:#fff;border-radius:12px;border:2px solid #8fb3e6;box-shadow:0 4px 14px rgba(0,0,0,.12);overflow:hidden}
 #pg{position:absolute;inset:0;padding:0 16px;font-family:"Klee One","UD Digi Kyokasho N-R","YuKyokasho",serif;font-weight:600;color:#c3cbd9;white-space:pre-wrap;overflow:hidden;pointer-events:none}
@@ -176,6 +185,17 @@ body.tmode .kbt[data-t]{display:block!important;border-color:#5b3fd6;border-styl
 .pn{text-align:right;white-space:nowrap}
 .pdf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .pdf button{border:0;background:#1f6fe0;color:#fff;border-radius:14px;padding:12px 20px;font-weight:700;font-size:18px}
+#pv{position:fixed;inset:0;z-index:60;background:#5b6478;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.pvbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#fff;color:#18213a}
+.pvbar b{font-size:18px}
+.pvmsg{font-size:15px;color:#2f9e44;font-weight:700}
+.pvbar button{border:2px solid #1f6fe0;border-radius:14px;padding:10px 18px;font-weight:700;font-size:17px;min-height:48px}
+.pvgo{background:#1f6fe0;color:#fff;margin-left:auto}
+.pvx{background:#fff;color:#1f6fe0}
+.pvpages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px;-webkit-overflow-scrolling:touch}
+.pvpages figure{margin:0;width:min(100%,640px)}
+.pvpages img{width:100%;aspect-ratio:210/297;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.pvpages figcaption{color:#fff;text-align:center;font-size:15px}
 .foot{color:var(--sub);font-size:15px;padding-bottom:40px}
 </style>
 
@@ -194,6 +214,8 @@ body.tmode .kbt[data-t]{display:block!important;border-color:#5b3fd6;border-styl
     <button id="cancel">やめる</button>
     <button id="ok" class="ok">かけた！</button>
   </div>
+  <div id="nav" class="nav1" hidden><button id="prv">◀ まえ</button><span id="cnt">1 / 1</span><button id="nxt">つぎ ▶</button><button id="clr1">この字 けす</button></div>
+  <div id="strip" hidden></div>
   <div class="area2"><div id="cvw"><div id="pg"></div><canvas id="cv"></canvas></div></div>
 </div>
 
@@ -223,7 +245,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d)return;try{const t=d.
    ・アプリを同じURLで公開しなおせば、生徒が書いた内容（手書き・入力）は消えません
    ・VERSION の日付を変えると、メニュー画面の下に表示され、更新が届いたか確認できます
    ================================================================ */
-const VERSION='2026年11月30日版（行く場所の説明・学校の住所を追加）';
+const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -598,17 +620,27 @@ async function makePDF(btn,msg){const dl=window.claude?.use?await window.claude.
   for(const b of B){if(b==='<!--page-->'){if(page.children.length)np();continue;}if(!b)continue;const w=document.createElement('div');w.innerHTML=b;page.appendChild(w);
    await Promise.all([...w.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;})));
    if(page.scrollHeight>page.clientHeight+1&&page.children.length>1){page.removeChild(w);np();page.appendChild(w);}}
-  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});const ps=[...box.children];
-  for(let i=0;i<ps.length;i++){msg.textContent=`PDFを つくっています（${i+1}/${ps.length}ページ）`;const cv=await html2canvas(ps[i],{scale:1.6,backgroundColor:'#ffffff',logging:false});if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.85),'JPEG',0,0,210,297);}
-  box.remove();msg.textContent='できました。保存してください。';
-  const blob=pdf.output('blob');
-  if(dl){await dl.save({filename:'修学旅行しおり.pdf',data:blob});msg.textContent='保存しました。PDFを開いて 印刷できます。';}
-  else{const f=new File([blob],'修学旅行しおり.pdf',{type:'application/pdf'});
-   if(navigator.canShare&&navigator.canShare({files:[f]})){msg.textContent='できました。下のボタンで「プリント」や「ファイルに保存」を えらべます。';const sb=document.createElement('button');sb.textContent='PDFを ひらく・印刷する';sb.onclick=()=>navigator.share({files:[f]}).catch(()=>{});msg.after(sb);}
-   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='修学旅行しおり.pdf';a.textContent='PDFを ひらく';msg.textContent='できました。';msg.after(a);}}
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});const ps=[...box.children];const imgs=[];
+  for(let i=0;i<ps.length;i++){msg.textContent=`PDFを つくっています（${i+1}/${ps.length}ページ）`;const cv=await html2canvas(ps[i],{scale:1.6,backgroundColor:'#ffffff',logging:false});const u=cv.toDataURL('image/jpeg',.85);imgs.push(u);if(i)pdf.addPage();pdf.addImage(u,'JPEG',0,0,210,297);}
+  box.remove();msg.textContent='できました。画面で たしかめてください。';
+  showPreview(imgs,pdf.output('blob'),dl);
  }catch(e){msg.textContent=e&&e.code==='declined'?'保存を やめました。':'PDFを つくれませんでした。もう一度 ためしてください。';$('#pr')?.remove();}
  btn.disabled=false;}
 
+
+/* PDFを その場で たしかめる画面（ページをスクロールして確認 → 印刷・保存） */
+function showPreview(imgs,blob,dl){let pv=$('#pv');if(!pv){pv=document.createElement('div');pv.id='pv';document.body.appendChild(pv);}
+ const name='修学旅行しおり.pdf',f=new File([blob],name,{type:'application/pdf'});const canShare=!dl&&navigator.canShare&&navigator.canShare({files:[f]});
+ pv.innerHTML=`<div class="pvbar"><b>${R('印刷《いんさつ》の かくにん')}（A4・${imgs.length}ページ）</b><span class="pvmsg"></span><button class="pvgo">${dl?'PDFを 保存《ほぞん》する':canShare?'印刷《いんさつ》・保存《ほぞん》へ':'PDFを ひらく'}</button><button class="pvx">とじる</button></div>
+ <div class="pvpages">${imgs.map((u,i)=>`<figure><img src="${u}" alt=""><figcaption>${i+1} / ${imgs.length}</figcaption></figure>`).join('')}</div>`;
+ pv.hidden=false;document.body.style.overflow='hidden';pv.querySelector('.pvpages').scrollTop=0;
+ pv.querySelector('.pvx').onclick=()=>{pv.hidden=true;document.body.style.overflow='';};
+ const m=pv.querySelector('.pvmsg');
+ pv.querySelector('.pvgo').onclick=async()=>{try{
+  if(dl){await dl.save({filename:name,data:blob});m.textContent='保存しました。ファイルから開いて 印刷できます。';}
+  else if(canShare){await navigator.share({files:[f]});}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+ }catch(e){m.textContent=e&&e.code==='declined'?'保存を やめました。':'';}};}
 /* ---------- render & routing ---------- */
 const app=$('#app');
 function route(){loadContent();document.body.classList.toggle('tmode',!!S.t);const h=(location.hash||'#home').slice(1);const p=PAGES.find(x=>x[0]===h);
@@ -664,45 +696,79 @@ app.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.ph||!t.fi
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=1200,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75));};im.onerror=rej;im.src=u;});}
 function speak(sec){try{const cl=sec.cloneNode(true);$$('rt,button',cl).forEach(x=>x.remove());speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cl.innerText);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u);}catch(e){}}
 
-/* ---------- handwriting pad ---------- */
-const pad=$('#pad'),cv=$('#cv'),ctx=cv.getContext('2d');
-let guideOn=true,cur=null,strokes=[],base=null,col='#18213a',wid=6,eraser=false,drawing=null,penSeen=false,sc=1,lines=1;
-function setBtns(){$$('#pad [data-col]').forEach(b=>b.setAttribute('aria-pressed',!eraser&&b.dataset.col===col));$$('#pad [data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===wid));$('#er').setAttribute('aria-pressed',eraser);$('#gd').setAttribute('aria-pressed',guideOn);$('#pg').hidden=!guideOn;}
-async function openPad(el){cur=el;guideOn=!el.classList.contains('written');strokes=[];base=null;eraser=false;lines=+el.dataset.l||1;
- $('#padlab').textContent=el.dataset.lab.replace(/《[^》]*》/g,'')||'書こう';
- pad.hidden=false;document.body.style.overflow='hidden';
- const ratio=el.clientWidth/el.clientHeight;const tb=$('#pad .tools').offsetHeight;
- const W=innerWidth-32,H=innerHeight-tb-40;let w=Math.min(W,H*ratio),h=w/ratio;
- cv.style.width=w+'px';cv.style.height=h+'px';const dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);sc=cv.width/w;
- const cw=$('#cvw');cw.style.backgroundImage=el.style.backgroundImage;const pg=$('#pg');const gt=GT(el.dataset.k);
- if(gt){const G=gridOf(gt);pg.className='grid';pg.style.cssText='--c:'+G.C;pg.innerHTML=G.html;pg.querySelectorAll('i').forEach(i=>i.style.fontSize=(w/G.C*.74)+'px');cw.style.backgroundImage='none';}
- else{pg.className='';pg.innerHTML='';}
- pg.hidden=!guideOn;$('#gd').hidden=!gt;
- const v=await iget('hw:'+el.dataset.k);if(v){base=new Image();base.onload=redraw;base.src=v;}
- setBtns();redraw();}
-function closePad(){pad.hidden=true;document.body.style.overflow='';cur=null;}
-function seg(s){const p=s.pts;ctx.globalCompositeOperation=s.er?'destination-out':'source-over';ctx.strokeStyle=s.c;ctx.fillStyle=s.c;ctx.lineCap='round';ctx.lineJoin='round';
- if(p.length===1){ctx.beginPath();ctx.arc(p[0][0],p[0][1],s.w*p[0][2]/2,0,7);ctx.fill();return;}
- for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],pa=i>1?p[i-2]:a;ctx.lineWidth=s.w*b[2];ctx.beginPath();ctx.moveTo((pa[0]+a[0])/2,(pa[1]+a[1])/2);ctx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);ctx.stroke();}}
-function redraw(){ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,cv.width,cv.height);if(base&&base.complete)ctx.drawImage(base,0,0,cv.width,cv.height);strokes.forEach(seg);}
-function pt(e){const r=cv.getBoundingClientRect();const pr=e.pointerType==='pen'?(0.45+(e.pressure||.5)*1.1):1;return [(e.clientX-r.left)*sc,(e.clientY-r.top)*sc,pr];}
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')penSeen=true;if(penSeen&&e.pointerType==='touch')return;if(drawing)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
- drawing={id:e.pointerId,s:{c:col,w:(eraser?wid*4:wid)*sc,er:eraser,pts:[pt(e)]}};strokes.push(drawing.s);seg(drawing.s);});
-cv.addEventListener('pointermove',e=>{if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
- for(const ev of evs)drawing.s.pts.push(pt(ev));const p=drawing.s.pts;const s={...drawing.s,pts:p.slice(-4)};seg(s);});
-const end=e=>{if(drawing&&e.pointerId===drawing.id)drawing=null;};
-cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-pad.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.col){col=b.dataset.col;eraser=false;}
- else if(b.dataset.w)wid=+b.dataset.w;
- else if(b.id==='er')eraser=!eraser;
- else if(b.id==='gd')guideOn=!guideOn;
- else if(b.id==='undo'){strokes.pop();redraw();}
- else if(b.id==='clr'){strokes=[];base=null;redraw();}
- else if(b.id==='cancel'){closePad();return;}
- else if(b.id==='ok'){const k=cur.dataset.k,el=cur;const empty=!strokes.length&&!base;const url=empty?null:cv.toDataURL('image/png');await iset('hw:'+k,url);
-  el.classList.toggle('written',!!url);el.querySelector('img')?.remove();el.querySelector('.ph').hidden=!!url||!!GT(k);if(url){el.insertAdjacentHTML('beforeend','<img alt="">');el.querySelector('img').src=url;}closePad();return;}
- setBtns();});
+ /* ---------- handwriting pad ----------
+    おてほんがある枠：1文字ずつ 大きな正方形のマスに書く（書き支援アプリと同じ方式）
+    おてほんがない枠：枠の形のまま 自由に書く */
+ const pad=$('#pad'),cv=$('#cv'),ctx=cv.getContext('2d');
+ let guideOn=true,cur=null,strokes=[],base=null,col='#18213a',wid=6,eraser=false,drawing=null,penSeen=false,sc=1,lines=1;
+ let one=false,G=null,chars=[],ci=0,cs=[],CW=1,CH=1;   // one=1文字ずつモード, chars=おてほんの文字のマス番号, cs=文字ごとの線
+ const FAM='"Klee One","UD Digi Kyokasho N-R","YuKyokasho",serif';
+ function setBtns(){$$('#pad [data-col]').forEach(b=>b.setAttribute('aria-pressed',!eraser&&b.dataset.col===col));$$('#pad [data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===wid));$('#er').setAttribute('aria-pressed',eraser);$('#gd').setAttribute('aria-pressed',guideOn);$('#pg').hidden=one||!guideOn;}
+ function sizeCanvas(w,h){cv.style.width=w+'px';cv.style.height=h+'px';const dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);sc=cv.width/w;CW=cv.width;CH=cv.height;}
+ async function openPad(el){cur=el;guideOn=!el.classList.contains('written');strokes=[];base=null;eraser=false;lines=+el.dataset.l||1;
+  $('#padlab').textContent=el.dataset.lab.replace(/《[^》]*》/g,'')||'書こう';
+  pad.hidden=false;document.body.style.overflow='hidden';
+  const k=el.dataset.k,gt=GT(k);one=!!gt;$('#nav').hidden=!one;$('#strip').hidden=!one;$('#gd').hidden=!gt;
+  const tb=$('#pad .tools').offsetHeight,nb=one?$('#nav').offsetHeight+$('#strip').offsetHeight+16:0;
+  const W=innerWidth-32,H=innerHeight-tb-nb-40;const cw=$('#cvw'),pg=$('#pg');
+  if(one){G=gridOf(gt);chars=[];[...G.html.matchAll(/<i>(.*?)<\/i>/g)].forEach((m,i)=>{if(m[1])chars.push({i,ch:m[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")});});
+   const S=Math.max(120,Math.min(W,H));sizeCanvas(S,S);
+   cw.style.backgroundImage='linear-gradient(to right,transparent calc(50% - 1px),#dfe7f3 calc(50% - 1px),#dfe7f3 calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to bottom,transparent calc(50% - 1px),#dfe7f3 calc(50% - 1px),#dfe7f3 calc(50% + 1px),transparent calc(50% + 1px))';
+   pg.className='';pg.innerHTML='';
+   const saved=await iget('hs:'+k);cs=chars.map((_,j)=>Array.isArray(saved)&&Array.isArray(saved[j])?saved[j]:[]);
+   ci=Math.max(0,cs.findIndex(a=>!a.length));if(cs.every(a=>a.length))ci=0;
+   if(!Array.isArray(saved)){const v=await iget('hw:'+k);if(v){base=new Image();base.src=v;}}
+   buildStrip();}
+  else{const ratio=el.clientWidth/el.clientHeight;let w=Math.min(W,H*ratio),h=w/ratio;sizeCanvas(w,h);
+   cw.style.backgroundImage=el.style.backgroundImage;pg.className='';pg.innerHTML='';
+   const v=await iget('hw:'+k);if(v){base=new Image();base.onload=redraw;base.src=v;}}
+  setBtns();redraw();}
+ function closePad(){pad.hidden=true;document.body.style.overflow='';cur=null;}
+ // 線をかく（one=true のときは 0〜1 の座標・太さを マスの大きさに広げる）
+ function seg(s,c,sx,sy,ox,oy){c=c||ctx;sx=sx||1;sy=sy||sx;ox=ox||0;oy=oy||0;const p=s.pts;const X=q=>ox+q[0]*sx,Y=q=>oy+q[1]*sy,Wd=s.w*sx;
+  c.globalCompositeOperation=s.er?'destination-out':'source-over';c.strokeStyle=s.c;c.fillStyle=s.c;c.lineCap='round';c.lineJoin='round';
+  if(p.length===1){c.beginPath();c.arc(X(p[0]),Y(p[0]),Wd*p[0][2]/2,0,7);c.fill();return;}
+  for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],pa=i>1?p[i-2]:a;c.lineWidth=Wd*b[2];c.beginPath();c.moveTo((X(pa)+X(a))/2,(Y(pa)+Y(a))/2);c.quadraticCurveTo(X(a),Y(a),(X(a)+X(b))/2,(Y(a)+Y(b))/2);c.stroke();}}
+ function drawSeg(s){one?seg(s,ctx,CW):seg(s);}
+ function redraw(){ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,CW,CH);
+  if(one){if(guideOn&&chars[ci]){ctx.save();ctx.fillStyle='#c3cbd9';ctx.textAlign='center';ctx.textBaseline='middle';let f=CH*.8;ctx.font=`600 ${f}px ${FAM}`;const tw=ctx.measureText(chars[ci].ch).width;if(tw>CW*.9){f*=CW*.9/tw;ctx.font=`600 ${f}px ${FAM}`;}ctx.fillText(chars[ci].ch,CW/2,CH/2+f*.04);ctx.restore();}
+   (cs[ci]||[]).forEach(s=>seg(s,ctx,CW));
+   $('#cnt').textContent=`${ci+1} / ${chars.length}`;$('#prv').disabled=ci<=0;$('#nxt').disabled=ci>=chars.length-1;
+   $$('#strip b').forEach((b,j)=>{b.classList.toggle('now',j===ci);b.classList.toggle('done',!!(cs[j]&&cs[j].length));});return;}
+  if(base&&base.complete)ctx.drawImage(base,0,0,CW,CH);strokes.forEach(s=>seg(s));}
+ function buildStrip(){$('#strip').innerHTML=chars.map((c,j)=>`<b data-j="${j}">${esc(c.ch)}</b>`).join('');}
+ function pt(e){const r=cv.getBoundingClientRect();const pr=e.pointerType==='pen'?(0.45+(e.pressure||.5)*1.1):1;const x=(e.clientX-r.left)*sc,y=(e.clientY-r.top)*sc;return one?[x/CW,y/CW,pr]:[x,y,pr];}
+ function curList(){if(!one)return strokes;if(!cs[ci])cs[ci]=[];return cs[ci];}
+ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')penSeen=true;if(penSeen&&e.pointerType==='touch')return;if(drawing)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  const w=(eraser?wid*4:wid)*sc*(one?2:1);drawing={id:e.pointerId,s:{c:col,w:one?w/CW:w,er:eraser,pts:[pt(e)]}};curList().push(drawing.s);drawSeg(drawing.s);});
+ cv.addEventListener('pointermove',e=>{if(!drawing||e.pointerId!==drawing.id)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const ev of evs)drawing.s.pts.push(pt(ev));const p=drawing.s.pts;drawSeg({...drawing.s,pts:p.slice(-4)});});
+ const end=e=>{if(drawing&&e.pointerId===drawing.id){drawing=null;if(one)redraw();}};
+ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ // 1文字ずつの線を、枠と同じマス目の画像にまとめる
+ function compose(){const P=160,cv2=document.createElement('canvas');cv2.width=G.C*P;cv2.height=G.rows*P;const c2=cv2.getContext('2d');
+  const t=document.createElement('canvas');t.width=t.height=P;const tc=t.getContext('2d');let any=false;
+  chars.forEach((c,j)=>{const L=cs[j]||[];if(!L.length)return;any=true;tc.globalCompositeOperation='source-over';tc.clearRect(0,0,P,P);L.forEach(s=>seg(s,tc,P));c2.drawImage(t,(c.i%G.C)*P,Math.floor(c.i/G.C)*P);});
+  return any?cv2.toDataURL('image/png'):null;}
+ function go1(d){ci=Math.min(chars.length-1,Math.max(0,ci+d));redraw();}
+ pad.addEventListener('click',async e=>{const sb=e.target.closest('#strip b');if(sb){ci=+sb.dataset.j;redraw();return;}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.col){col=b.dataset.col;eraser=false;}
+  else if(b.dataset.w)wid=+b.dataset.w;
+  else if(b.id==='er')eraser=!eraser;
+  else if(b.id==='gd'){guideOn=!guideOn;redraw();}
+  else if(b.id==='prv'){go1(-1);return;}
+  else if(b.id==='nxt'){go1(1);return;}
+  else if(b.id==='clr1'){cs[ci]=[];redraw();return;}
+  else if(b.id==='undo'){curList().pop();redraw();}
+  else if(b.id==='clr'){if(one)cs=chars.map(()=>[]);strokes=[];base=null;redraw();}
+  else if(b.id==='cancel'){closePad();return;}
+  else if(b.id==='ok'){const k=cur.dataset.k,el=cur;let url;
+   if(one){url=compose();await iset('hs:'+k,url?cs:null);}
+   else{const empty=!strokes.length&&!base;url=empty?null:cv.toDataURL('image/png');}
+   await iset('hw:'+k,url);
+   el.classList.toggle('written',!!url);el.querySelector('img')?.remove();el.querySelector('.ph').hidden=!!url||!!GT(k);if(url){el.insertAdjacentHTML('beforeend','<img alt="">');el.querySelector('img').src=url;}closePad();return;}
+  setBtns();});
 
 route();
 }
