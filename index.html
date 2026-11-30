@@ -201,6 +201,7 @@ body.tmode .kbt[data-t]{display:block!important;border-color:#5b3fd6;border-styl
 .pvpages figcaption{color:#fff;text-align:center;font-size:15px}
 .foot{color:var(--sub);font-size:15px;padding-bottom:40px}
 @media(max-width:640px){.prog li{grid-template-columns:1fr;gap:6px}#upd{position:static;display:block;text-align:right;background:none;margin:8px 10px calc(70px + env(safe-area-inset-bottom,0px))}}
+.say.on{background:#e8455a!important;color:#fff!important;border-color:#e8455a!important}
 </style>
 
 <div id="app"></div>
@@ -250,7 +251,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d)return;try{const t=d.
    ・VERSION の日付を変えると、メニュー画面の下に表示され、更新が届いたか確認できます
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
-const UPDATED='2026/11/30 19:40';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/11/30 19:50';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -683,7 +684,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
  if(t.dataset.erev){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど 押すと 原稿に もどります';return;}(EDIT[t.dataset.erev]||[]).forEach(([k])=>delete S.content[k]);save();route();return;}
  if(t.id==='copy'){const ta=$('#exp');ta.focus();ta.select();try{navigator.clipboard.writeText(ta.value).then(()=>t.textContent='コピーしました',()=>t.textContent='えらんだ文字を コピーしてください');}catch(e){t.textContent='えらんだ文字を コピーしてください';}return;}
  if(t.id==='doimp'){try{const o=JSON.parse($('#imp').value);if(typeof o!=='object'||!o)throw 0;const c={};for(const k in o)if(k in DEF&&typeof o[k]==='string')c[k]=o[k];S.content=c;save();route();}catch(e){$('#impmsg').textContent='読みこめませんでした。コピーした文字を そのまま 貼りつけてください。';}return;}
- if(t.hasAttribute('data-say')){speak(t.closest('.sec'));return;}
+ if(t.hasAttribute('data-say')){speak(t.closest('.sec'),t);return;}
  if(t.id==='reset'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど おすと ぜんぶ きえます';return;}
   S={f:{},c:{},content:{},t:true};save();try{indexedDB.deleteDatabase('shiori-img');}catch(e){}for(const k in mem)delete mem[k];dbp=null;day=1;route();}
 });
@@ -703,7 +704,12 @@ function kzRefresh(){const c=kzCalc();$$('[data-b]').forEach(td=>{const v=c[td.d
 app.addEventListener('change',async e=>{const t=e.target;if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
  for(const f of t.files){try{a.push(await shrink(f));}catch(err){}}await iset('ph:'+k,a);t.value='';drawThumbs($(`[data-th="${k}"]`));});
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=1200,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75));};im.onerror=rej;im.src=u;});}
-function speak(sec){try{const cl=sec.cloneNode(true);$$('rt,button',cl).forEach(x=>x.remove());speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cl.innerText);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u);}catch(e){}}
+let sayBtn=null;
+function sayReset(){if(sayBtn){sayBtn.textContent='よみあげ';sayBtn.classList.toggle('on',false);}sayBtn=null;}
+function speak(sec,btn){try{const again=btn&&btn===sayBtn;speechSynthesis.cancel();sayReset();if(again)return;
+ const cl=sec.cloneNode(true);$$('rt,button',cl).forEach(x=>x.parentNode.removeChild(x));const u=new SpeechSynthesisUtterance(cl.innerText);u.lang='ja-JP';u.rate=.9;
+ if(btn){sayBtn=btn;btn.textContent='■ とめる';btn.classList.toggle('on',true);}u.onend=u.onerror=()=>{if(sayBtn===btn)sayReset();};speechSynthesis.speak(u);}catch(e){}}
+addEventListener('hashchange',()=>{try{speechSynthesis.cancel();}catch(e){}sayReset();});
 
  /* ---------- handwriting pad ----------
     おてほんがある枠：1文字ずつ 大きな正方形のマスに書く（書き支援アプリと同じ方式）
