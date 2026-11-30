@@ -223,7 +223,7 @@ body.tmode .kbt[data-t]{display:block!important;border-color:#5b3fd6;border-styl
 .bar .tsm{margin:0 0 0 auto!important;font-size:13px!important;padding:6px 10px!important;width:auto!important;opacity:.75}
 #warn{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;max-width:min(92vw,640px);background:#fff3f4;color:#8a1324;border:2px solid #e8455a;border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:0 4px 16px #0002}
 .nospeech .say,.nospeech #rd .rds{display:none!important}
-.kzin{display:block;width:100%;margin-top:4px;font:inherit;font-size:20px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
+.kzin,.kz .kzin{display:block;width:100%!important;max-width:none!important;margin:0 0 6px;font:inherit;font-size:20px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
 body.tmode .kzin{display:none}
 .tel .num a{color:var(--sky);text-decoration:underline}
 #nodb{background:#e8455a;color:#fff;font-weight:700;padding:10px 16px;text-align:center;position:sticky;top:0;z-index:40}
@@ -283,7 +283,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/11/30 19:52';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/11/30 19:56';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -588,10 +588,10 @@ V.furikaeri=()=>`<div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria
  <div class="sec">${HW('fk'+day,1.5,6,'☆思《おも》い出《で》や感想《かんそう》')}</div><div class="sec"><div class="hwlab">${R('写真《しゃしん》')}</div>${PH('fp'+day,'しゃしんを いれる')}</div>`;
 const kzN=d=>Math.max(1,+(S.f['kzn'+d]||1));const num=v=>+String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'')||0;
 function kzCalc(){let bal=num(S.f.kz_start);const out={};for(let d=1;d<=4;d++){let sub=0;for(let r=0;r<kzN(d);r++){const a=num(S.f[`kz${d}_${r}_a`]);if(a){sub+=a;bal-=a;out[`${d}_${r}`]=bal;}}out['s'+d]=sub;out['b'+d]=bal;}return out;}
-V.kozukai=()=>{const c=kzCalc();return `<div class="sec panel"><h3>${R('もってきたお金《かね》')}</h3><div style="max-width:420px">${HW('kz_start',4,1,'','金額《きんがく》（数字《すうじ》）')}<input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz_start" value="${esc(S.f.kz_start||'')}" placeholder="数字で 入れる" aria-label="金額（数字）"></div>円</div>
+V.kozukai=()=>{const c=kzCalc();return `<div class="sec panel"><h3>${R('もってきたお金《かね》')}</h3><div style="max-width:420px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz_start" value="${esc(S.f.kz_start||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW('kz_start',4,1,'','金額《きんがく》（数字《すうじ》）')}</div>円</div>
  <div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
  <div class="sec"><h3>${R('こづかい帳《ちょう》')}　${day}日目</h3><p>${R('レシートごとに 買《か》った物《もの》・食《た》べた物《もの》を 書《か》く。→ レシートを見《み》て、使《つか》ったお金《かね》を 書《か》く。→ 残《のこ》りは じどうで 計算《けいさん》します。')}</p>
- <div class="kzw"><table class="kz"><thead><tr><th>${R('品代《しなだい》')}</th><th>${R('支払《しはらい》金額《きんがく》')}</th><th>${R('残高《ざんだか》')}</th></tr></thead><tbody>${Array.from({length:kzN(day)},(_,r)=>`<tr><td>${HW(`kz${day}_${r}_n`,3.4,1,'','')}</td><td style="min-width:140px">${HW(`kz${day}_${r}_a`,4,1,'','円')}<input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz${day}_${r}_a" value="${esc(S.f[`kz${day}_${r}_a`]||'')}" placeholder="数字で 入れる" aria-label="金額（数字）"></td><td class="n" data-b="${day}_${r}">${c[`${day}_${r}`]!=null?yen(c[`${day}_${r}`]):''}</td></tr>`).join('')}</tbody></table></div>
+ <div class="kzw"><table class="kz"><thead><tr><th>${R('品代《しなだい》')}</th><th>${R('支払《しはらい》金額《きんがく》')}</th><th>${R('残高《ざんだか》')}</th></tr></thead><tbody>${Array.from({length:kzN(day)},(_,r)=>`<tr><td>${HW(`kz${day}_${r}_n`,3.4,1,'','')}</td><td style="min-width:140px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz${day}_${r}_a" value="${esc(S.f[`kz${day}_${r}_a`]||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW(`kz${day}_${r}_a`,4,1,'','円')}</td><td class="n" data-b="${day}_${r}">${c[`${day}_${r}`]!=null?yen(c[`${day}_${r}`]):''}</td></tr>`).join('')}</tbody></table></div>
  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button data-kzadd style="border:2px solid var(--sky);background:var(--sky);color:#fff;border-radius:14px;padding:10px 20px;font-weight:700">${R('＋ 1行《ぎょう》 たす')}</button>${kzN(day)>1?`<button data-kzdel style="border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 16px;font-size:16px">${R('さいごの 行《ぎょう》を けす')}</button>`:''}</div>
  <div class="sum"><div>${R(day+'日目《にちめ》　小計《しょうけい》')}<br><b data-s>${yen(c['s'+day])}</b></div><div>${R('現時点《げんじてん》で残《のこ》っている金額《きんがく》')}<br><b data-r>${yen(c['b'+day])}</b></div></div>
  <p class="note">${R('※必《かなら》ず 財布《さいふ》に入《はい》っているお金《かね》と同《おな》じになるか チェックする。')}</p></div>
