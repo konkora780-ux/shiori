@@ -271,6 +271,10 @@ body.tmode .kzin{display:none}
 .pkhint{font-size:18px;color:#4d5672;margin:0 0 1vh}
 .pk[aria-pressed=true] .pkt::before{content:'✓ ';color:#1f6fe0}
 .pkend{margin-top:3vh}.pkend .pkx{margin:0}.pkgo{background:#1f6fe0!important;border-color:#1f6fe0!important;color:#fff!important;min-width:220px}
+.mmrow{display:flex;gap:8px;align-items:flex-start}.mmrow .chk{flex:1}
+.mmdel{flex:none;width:56px;height:56px;border:2px solid #e8455a;background:#fff;color:#e8455a;border-radius:12px;font-size:24px;font-weight:700}.mmdel.arm{background:#e8455a;color:#fff;font-size:15px}
+.mmadd{display:flex;gap:8px;margin:2px 0 10px}.mmadd input{flex:1;min-width:0;font:inherit;font-size:18px;padding:8px 10px;border:2px dashed #5b3fd6;border-radius:10px}.mmadd button{border:0;background:#5b3fd6;color:#fff;border-radius:10px;padding:8px 16px;font-weight:700;font-size:17px;white-space:nowrap}
+.mmnote{color:#5b3fd6;font-weight:700}
 </style>
 
 <div id="app"></div>
@@ -326,7 +330,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/11/30 20:35';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/11/30 20:42';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -550,7 +554,7 @@ function loadContent(){
  for(const x of lns(TXT('kimari'))){if(x.startsWith('■'))RULE_DET.push([x.slice(1),[]]);else if(x.startsWith('★'))RULE_END=x.slice(1);else if(RULE_DET.length)RULE_DET[RULE_DET.length-1][1].push(x);else RULE_ALL.push(x);}
  GOALS=lns(TXT('mokuhyo'));
  PLACES=blocks(TXT('basho')).map(b=>{const r=b.slice(2);const m=r.filter(x=>/^ミッション[:：]/.test(x)).map(x=>x.replace(/^ミッション[:：]\s*/,''));return [b[0],b[1]||'',r.filter(x=>!/^ミッション[:：]/.test(x)),m.join('　')];});
- {let n=0;MOCHI=lns(TXT('mochimono')).map(x=>x.startsWith('■')?{h:x.slice(1)}:{i:n++,t:x.split('／')[0],m:x.split('／')[1]||''});}
+ {let n=0;MOCHI=lns(TXT('mochimono')).map((x,li)=>x.startsWith('■')?{h:x.slice(1),li}:{i:n++,li,t:x.split('／')[0],m:x.split('／')[1]||''});}
  FURI=[1,2,3,4].map(n=>lns(TXT('furi'+n)));
  SHIKI=[1,2].map(n=>{const l=lns(TXT('shiki'+n));const t=l.shift()||'';let mc='';if(l[0]&&/^司会[:：]/.test(l[0]))mc=l.shift().replace(/^司会[:：]\s*/,'');return [t,n===1?'dep':'ret',mc,l.map(x=>{const p=x.split('／');return [p[0],p[1]||''];})];});
  TELS=[];for(const x of lns(TXT('renraku'))){if(x.startsWith('■'))TELS.push([x.slice(1),[]]);else{if(!TELS.length)TELS.push(['',[]]);const p=x.split('／');TELS[TELS.length-1][1].push([p[0],p[1]||'',p[2]||'']);}}
@@ -628,7 +632,19 @@ async function refreshStamps(){const els=$$('[data-stamp]');if(!els.length)retur
 V.basho=()=>stampHTML()+PLACES.map((p,i)=>`<div class="sec panel"><h3>${R(p[0])}</h3><div class="addr">☆${R('住所《じゅうしょ》')}　${R(p[1])}</div>
  <div class="place"><div><div class="hwlab">☆どんなところ</div>${p[2].length?`<ul class="plain">${p[2].map(x=>`<li>・${R(x)}</li>`).join('')}</ul>`:''}${HW('pl'+i,1.8,4,'',p[2].length?'しらべたことを 書《か》こう':'どんなところか しらべて 書《か》こう')}</div>
  <div class="mission" data-ms="pp${i}"><div class="mtitle">${IC.cam} しゃしん ミッション<span class="clear" hidden>クリア！</span></div><p class="mtext">${R(p[3]||'すきな ものの しゃしんを とろう')}</p>${PH('pp'+i,'しゃしんを えらぶ')}</div></div></div>`).join('');
-V.mochimono=()=>`<div class="sec"><h3>${R('持《も》ち物《もの》')}</h3><p>${R('準備《じゅんび》ができたら ☑ を入《い》れよう！')}</p>${MOCHI.map(m=>m.h!=null?`<h3 style="margin:18px 0 8px">${R(m.h)}</h3>`:`<button class="chk" data-c="mm${m.i}" aria-pressed="${!!S.c['mm'+m.i]}" style="margin-bottom:8px"><span class="box">${S.c['mm'+m.i]?'✓':''}</span><span>${R(m.t)}${m.m?`<br><small style="color:var(--sub)">${R(m.m)}</small>`:''}</span></button>`).join('')}</div>`;
+const mmAdd=h=>S.t?`<div class="mmadd"><input data-maddin="${h}" placeholder="持ち物を 入力（／のあとは メモ）" aria-label="追加する持ち物"><button data-madd="${h}">＋ 追加</button></div>`:'';
+V.mochimono=()=>{let out='',h=-1,first=true;
+ for(const m of MOCHI){if(m.h!=null){if(!first)out+=mmAdd(h);h=m.li;out+=`<h3 style="margin:18px 0 8px">${R(m.h)}</h3>`;first=false;continue;}first=false;
+  out+=`<div class="mmrow"><button class="chk" data-c="mm${m.i}" aria-pressed="${!!S.c['mm'+m.i]}" style="margin-bottom:8px"><span class="box">${S.c['mm'+m.i]?'✓':''}</span><span>${R(m.t)}${m.m?`<br><small style="color:var(--sub)">${R(m.m)}</small>`:''}</span></button>${S.t?`<button class="mmdel" data-mdel="${m.li}" aria-label="${esc(m.t)}を けす">×</button>`:''}</div>`;}
+ out+=mmAdd(h);
+ return `<div class="sec"><h3>${R('持《も》ち物《もの》')}</h3><p>${R('準備《じゅんび》ができたら ☑ を入《い》れよう！')}</p>${S.t?`<p class="mmnote">先生モード：× で けす、＋ で 追加できます。この iPad だけに 反映されます。</p>`:''}${out}</div>`;};
+// 持ち物の 追加・削除（☑ は 項目に ついたまま）
+function mochiEdit(op,li,text){const L=lns(TXT('mochimono'));let n=0;const it=L.map(x=>x.startsWith('■')?{x,h:1}:{x,c:!!S.c['mm'+(n++)]});
+ if(op==='del')it.splice(li,1);
+ else{let at=it.length;if(li>=0){at=li+1;while(at<it.length&&!it[at].h)at++;}else{const f=it.findIndex(o=>o.h);if(f>=0)at=f;}it.splice(at,0,{x:text,c:false});}
+ S.content=S.content||{};S.content.mochimono=it.map(o=>o.x).join('\n');
+ for(const k of Object.keys(S.c))if(/^mm\d+$/.test(k))delete S.c[k];n=0;for(const o of it)if(!o.h){if(o.c)S.c['mm'+n]=true;n++;}
+ save();const y=scrollY;route();scrollTo(0,y);}
 const KIMOCHI=[['😄','たのしい'],['😊','うれしい'],['🙂','ふつう'],['😲','びっくり'],['😪','つかれた'],['😢','かなしい']];
 const feelHTML=d=>`<div class="sec"><h3>${R('きょうの きもち')}</h3><p>${R('いまの きもちに いちばん ちかい 絵《え》を 1つ えらぼう。')}</p><div class="feel">${KIMOCHI.map(([e,t],j)=>`<button class="fc" data-feel="${j}" data-fd="${d}" aria-pressed="${S.f['feel'+d]===String(j)}"><span class="e" aria-hidden="true">${e}</span><b>${t}</b></button>`).join('')}</div></div>`;
 V.furikaeri=()=>`<button class="showbtn" id="showgo">📺 ${R('発表《はっぴょう》モード（報告会《ほうこくかい》用《よう》）')}</button><div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
@@ -889,6 +905,8 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
  if(t.dataset.rd){openReader(GT(t.dataset.rd),t.dataset.rd==='sk_kanso');return;}
  if(t.hasAttribute('data-say')){speak(t.closest('.sec'),t);return;}
  if(t.dataset.feel!=null){const k='feel'+t.dataset.fd;S.f[k]=S.f[k]===t.dataset.feel?'':t.dataset.feel;save();$$(`[data-fd="${t.dataset.fd}"]`).forEach(b=>b.setAttribute('aria-pressed',S.f[k]===b.dataset.feel));return;}
+ if(t.dataset.mdel!=null){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='けす？';setTimeout(()=>{t.classList.remove('arm');t.textContent='×';},4000);return;}mochiEdit('del',+t.dataset.mdel);return;}
+ if(t.dataset.madd!=null){const inp=t.parentNode.querySelector('input');const v=inp.value.trim();if(!v){inp.focus();return;}mochiEdit('add',+t.dataset.madd,v);return;}
  if(t.id==='showgo'){openShow();return;}
  if(t.id==='bkout'){backupOut($('#bkmsg'));return;}
  if(t.id==='reset'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど おすと ぜんぶ きえます';clearTimeout(t._tm);t._tm=setTimeout(()=>{t.classList.remove('arm');t.textContent='ぜんぶ けす（はじめから）';},5000);return;}
@@ -902,7 +920,7 @@ app.addEventListener('pointerdown',e=>{const t=e.target.closest('#tmode');if(!t)
 const lpCancel=()=>{if(!lpT)return;clearTimeout(lpT);lpT=null;const t=$('#tmode');if(t){t.classList.remove('arm');t.innerHTML=R('先生《せんせい》モード（長《なが》おし）');}};
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>app.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#tmode'))lpCancel();},true));
 app.addEventListener('contextmenu',e=>{if(e.target.closest('#tmode'))e.preventDefault();});
-app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('hw'))openPad(e.target);});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('hw'))openPad(e.target);if(e.key==='Enter'&&e.target.dataset.maddin!=null){e.preventDefault();e.target.parentNode.querySelector('button').click();}});
 app.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.t!=null){const k=t.dataset.t;S.f[k]=t.value;save();if(k.startsWith('kz'))kzRefresh();const g=$(`[data-g="${k}"]`);if(g)applyGuide(g.parentNode);const rb=$(`[data-rd="${k}"]`);if(rb)rb.hidden=!GT(k);$$(`[data-t="${k}"]`).forEach(x=>{if(x!==t)x.value=t.value;});}
  if(t.dataset.n){const v=t.inputMode==='numeric'?t.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,''):t.value;if(v!==t.value)t.value=v;S.f[t.dataset.n]=v;save();if(t.dataset.n.startsWith('kz'))kzRefresh();}
