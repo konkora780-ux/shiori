@@ -502,7 +502,7 @@ V.home=()=>`<div class="hero">${skyline()}<div class="t wrap"><h1>${R('修学《
  <label for="imp">② ほかの iPad では、ここに貼りつけて「読みこむ」</label><textarea id="imp" rows="3"></textarea>
  <div class="row"><button id="doimp">読みこむ</button><span id="impmsg"></span></div></details>
  <div class="pdf"><button id="mkpdf">しおり一式を PDF にする（印刷用）</button><span id="pdfmsg"></span></div>
- <button class="reset" id="reset">ぜんぶ けす（はじめから）</button>`:`<button class="reset" id="tmode">先生モード</button>`}</div></div>`;
+ <button class="reset" id="reset">ぜんぶ けす（はじめから）</button>`:`<button class="reset" id="tmode" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation">${R('先生《せんせい》モード（長《なが》おし）')}</button>`}</div></div>`;
 V.hyoushi=()=>`<div class="sec"><h3>${R(HY[0]||'')}</h3>
  <div class="place"><div>${HW('cv_nen',3,1,'年《ねん》')}</div><div>${HW('cv_kumi',3,1,'組《くみ》')}</div></div>${HW('cv_name',4.5,1,'名前《なまえ》')}</div>
  <div class="sec"><h3>${R('行《い》き先《さき》')}</h3><div class="dest"><span>${R('学校《がっこう》')}</span><svg viewBox="0 0 90 40"><path d="M4 20h70" stroke="#1f6fe0" stroke-width="4" stroke-dasharray="6 6"/><path d="M70 8l16 12-16 12z" fill="#1f6fe0"/></svg><span>${R(HY[1]||'')}</span></div></div>`;
@@ -636,7 +636,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
  if(t.hasAttribute('data-kzadd')){S.f['kzn'+day]=kzN(day)+1;save();const y=scrollY;route();scrollTo(0,y);return;}
  if(t.hasAttribute('data-kzdel')){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど 押すと けします';return;}const n=kzN(day)-1;const r=n;delete S.f[`kz${day}_${r}_a`];delete S.f[`kz${day}_${r}_n`];iset('hw:'+`kz${day}_${r}_a`,null);iset('hw:'+`kz${day}_${r}_n`,null);S.f['kzn'+day]=n;save();const y=scrollY;route();scrollTo(0,y);return;}
  if(t.id==='mkpdf'){makePDF(t,$('#pdfmsg'));return;}
- if(t.id==='tmode'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど 押すと 先生モード';return;}S.t=true;save();route();return;}
+ if(t.id==='tmode'){return;}
  if(t.hasAttribute('data-tmoff')){S.t=false;save();route();return;}
  if(t.dataset.esave){S.content=S.content||{};$$('[data-ed]').forEach(ta=>{const k=ta.dataset.ed;if(ta.value.trim()===DEF[k].trim())delete S.content[k];else S.content[k]=ta.value;});save();route();return;}
  if(t.dataset.erev){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど 押すと 原稿に もどります';return;}(EDIT[t.dataset.erev]||[]).forEach(([k])=>delete S.content[k]);save();route();return;}
@@ -646,6 +646,13 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
  if(t.id==='reset'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど おすと ぜんぶ きえます';return;}
   S={f:{},c:{},content:{},t:true};save();try{indexedDB.deleteDatabase('shiori-img');}catch(e){}for(const k in mem)delete mem[k];dbp=null;day=1;route();}
 });
+/* 先生モード：ボタンを2秒 長おしで 切りかえ */
+let lpT=null;
+app.addEventListener('pointerdown',e=>{const t=e.target.closest('#tmode');if(!t)return;e.preventDefault();t.classList.add('arm');t.textContent='そのまま おしつづけて…';
+ lpT=setTimeout(()=>{lpT=null;S.t=true;save();route();},2000);});
+const lpCancel=()=>{if(!lpT)return;clearTimeout(lpT);lpT=null;const t=$('#tmode');if(t){t.classList.remove('arm');t.innerHTML=R('先生《せんせい》モード（長《なが》おし）');}};
+['pointerup','pointercancel','pointerleave'].forEach(ev=>app.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#tmode'))lpCancel();},true));
+app.addEventListener('contextmenu',e=>{if(e.target.closest('#tmode'))e.preventDefault();});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('hw'))openPad(e.target);});
 app.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.t!=null){const k=t.dataset.t;S.f[k]=t.value;save();if(k.startsWith('kz'))kzRefresh();const g=$(`[data-g="${k}"]`);if(g)applyGuide(g.parentNode);}
