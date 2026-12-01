@@ -366,7 +366,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/01 12:54';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/01 12:55';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -433,8 +433,8 @@ USJ／チョコクランチ（缶《かん》）／お父《とう》さん
 USJ／マリオ ぬいぐるみハット／自分《じぶん》
 USJ／マリオ グローブ／自分《じぶん》
 USJ／マリオ ぬいぐるみ（Sサイズ）／自分《じぶん》
-USJ／スーパースター アソートスウィーツ／（あとで きめる）
-USJ／スーパーキノコ クッキー／（あとで きめる）`,
+USJ／スーパースター アソートスウィーツ／
+USJ／スーパーキノコ クッキー／`,
 hyoushi:`令和《れいわ》８年度《ねんど》　釜石《かまいし》祥雲《しょううん》支援《しえん》学校《がっこう》高等部《こうとうぶ》　修学《しゅうがく》旅行《りょこう》
 大阪府《おおさかふ》
 12月《がつ》｜8日《ようか》〜11日《にち》`,
@@ -823,7 +823,7 @@ function kzCalc(){let bal=num(S.f.kz_start);const out={};for(let d=1;d<=4;d++){l
 V.kozukai=()=>{const c=kzCalc();return `<div class="sec panel"><h3>${R('もってきたお金《かね》')}</h3><div style="max-width:420px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz_start" value="${esc(S.f.kz_start||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW('kz_start',4,1,'','金額《きんがく》（数字《すうじ》）')}</div>円</div>
  <div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
  <div class="sec"><h3>${R('こづかい帳《ちょう》')}　${day}日目</h3><p>${R('レシートごとに 買《か》った物《もの》・食《た》べた物《もの》を 書《か》く。→ レシートを見《み》て、使《つか》ったお金《かね》を 書《か》く。→ 残《のこ》りは じどうで 計算《けいさん》します。')}</p>
- <div class="kzw"><table class="kz"><thead><tr><th>${R('品代《しなだい》')}</th><th>${R('支払《しはらい》金額《きんがく》')}</th><th>${R('残高《ざんだか》')}</th></tr></thead><tbody>${Array.from({length:kzN(day)},(_,r)=>`<tr><td>${HW(`kz${day}_${r}_n`,3.4,1,'','')}${omiList().length?`<select class="kzpick" data-kzpick="kz${day}_${r}_n" aria-label="お土産から えらぶ"><option value="">🎁 お土産から えらぶ</option>${omiList().map(o=>`<option value="${esc(omPlain(o.name))}">${esc(omPlain(o.name))}（${esc(omPlain(o.who))}）</option>`).join('')}</select>`:''}</td><td style="min-width:140px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz${day}_${r}_a" value="${esc(S.f[`kz${day}_${r}_a`]||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW(`kz${day}_${r}_a`,4,1,'','円')}</td><td class="n" data-b="${day}_${r}">${c[`${day}_${r}`]!=null?yen(c[`${day}_${r}`]):''}</td></tr>`).join('')}</tbody></table></div>
+ <div class="kzw"><table class="kz"><thead><tr><th>${R('品代《しなだい》')}</th><th>${R('支払《しはらい》金額《きんがく》')}</th><th>${R('残高《ざんだか》')}</th></tr></thead><tbody>${Array.from({length:kzN(day)},(_,r)=>`<tr><td>${HW(`kz${day}_${r}_n`,3.4,1,'','')}${omiList().length?`<select class="kzpick" data-kzpick="kz${day}_${r}_n" aria-label="お土産から えらぶ"><option value="">🎁 お土産から えらぶ</option>${omiList().map(o=>`<option value="${esc(omPlain(o.name))}">${esc(omPlain(o.name))}${o.who?`（${esc(omPlain(o.who))}）`:''}</option>`).join('')}</select>`:''}</td><td style="min-width:140px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz${day}_${r}_a" value="${esc(S.f[`kz${day}_${r}_a`]||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW(`kz${day}_${r}_a`,4,1,'','円')}</td><td class="n" data-b="${day}_${r}">${c[`${day}_${r}`]!=null?yen(c[`${day}_${r}`]):''}</td></tr>`).join('')}</tbody></table></div>
  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button data-kzadd style="border:2px solid var(--sky);background:var(--sky);color:#fff;border-radius:14px;padding:10px 20px;font-weight:700">${R('＋ 1行《ぎょう》 たす')}</button>${kzN(day)>1?`<button data-kzdel style="border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 16px;font-size:16px">${R('さいごの 行《ぎょう》を けす')}</button>`:''}</div>
  <div class="sum"><div>${R(day+'日目《にちめ》　小計《しょうけい》')}<br><b data-s>${yen(c['s'+day])}</b></div><div>${R('現時点《げんじてん》で残《のこ》っている金額《きんがく》')}<br><b data-r>${yen(c['b'+day])}</b></div></div>
  <p class="note">${R('※必《かなら》ず 財布《さいふ》に入《はい》っているお金《かね》と同《おな》じになるか チェックする。')}</p></div>
