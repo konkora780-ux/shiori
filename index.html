@@ -795,7 +795,7 @@ function say(){return `<button class="say" data-say>よみあげ</button>`;}
 const V={};
 V.home=()=>`<div class="hero" id="hero">${skyline()}<div class="heroph" id="heroph"></div><div class="t wrap"><h1>${R('修学《しゅうがく》旅行《りょこう》のしおり')}</h1><p>${R(HY[0]||'')}<br>${R((HY[1]||'')+'　'+(HY[2]||''))}</p></div></div>
  <div class="wrap"><div class="menu">${PAGES.map(p=>`<button class="tile ${p[4]?'dark':''}" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b></button>`).join('')}</div>
- <h3 class="exh">${R('しおりの ほか')}</h3><div class="menu exm">${EXTRA.map(p=>`<button class="tile wide" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b><small>${R(p[4]||'')}</small></button>`).join('')}</div>
+ <h3 class="exh">しおり外（職員用）</h3><div class="menu exm">${EXTRA.map(p=>`<button class="tile wide" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b><small>${R(p[4]||'')}</small></button>`).join('')}</div>
  <div class="foot">${R('書《か》いたことは この iPad に のこります。')}<br>しおりの内容：${esc(VERSION)}${S.content&&Object.keys(S.content).length?'（この iPad で 先生が 編集ずみ）':''}<br>
  ${S.t?`<details class="edit" open><summary>先生用：トップの 写真</summary><p>行き先の写真などを えらぶと、トップの上に じゅんばんに 大きく出ます（この iPad の中だけに 保存。ネットには 出ません）。けすと 元の イラストに もどります。</p>${PH('top','トップに出す 写真を えらぶ')}</details>
  <details class="edit" open><summary>先生用：ほかの iPad に 内容を うつす</summary><p>しおりの内容（各ページで編集したもの）を、ほかの iPad に同じようにうつせます。おてほん・生徒の手書きはうつりません。</p>
