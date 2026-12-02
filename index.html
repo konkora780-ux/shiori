@@ -311,6 +311,10 @@ input.seat{font:inherit;font-size:18px;font-weight:700;width:100%;border-style:d
 table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px solid #333;width:110px;height:26px;text-align:center}table.pseat td.pa{border:0;width:30px}
 @media (max-width:640px){.seatgrid{grid-template-columns:1fr 1fr 22px 1fr 1fr;gap:5px}.seat{font-size:15px;min-height:48px}input.seat{font-size:14px}}
 .room input{display:block;width:100%;font:inherit;text-align:center;border:2px dashed #c9a36b;border-radius:8px;background:#fff;padding:6px;margin-top:6px}.room input.rnoin{font-size:22px;font-weight:800;border-style:solid;border-color:#8a5a2b;margin:0 auto 4px;width:70%}.rempty{min-height:1.5em}
+.wc{margin-left:8px;color:#9aa3b8;font-size:13px;font-weight:400;white-space:nowrap}
+.gk{display:grid;gap:8px}.gkd{display:grid;grid-template-columns:130px 1fr;gap:10px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}.gkd.trip{background:#fff7e0;border-color:#ffc21a}.gkh{font-size:18px;color:#4c6ef5}
+.gkr{display:flex;gap:10px;padding:2px 0}.gkt{flex:none;min-width:76px;color:#4d5672;font-weight:700}
+@media (max-width:640px){.gkd{grid-template-columns:1fr}.bar .tsm .rr{white-space:normal}.bar .tsm{max-width:96px;white-space:normal!important;line-height:1.3}}
 </style>
 
 <div id="app"></div>
@@ -366,12 +370,47 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/02 11:29';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/02 20:38';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
    ・行く場所・連絡先は、空行（何も書かない行）で区切ります */
 const DEF={
+gakushu:`■11/19（木）
+2時間目《じかんめ》／事前《じぜん》学習《がくしゅう》（目的《もくてき》、行先《いきさき》、日程《にってい》、学習《がくしゅう》計画《けいかく》の確認《かくにん》）
+3時間目《じかんめ》／調《しら》べ学習《がくしゅう》の役割《やくわり》分担《ぶんたん》をしよう
+4時間目《じかんめ》／調《しら》べ学習《がくしゅう》①（各《かく》学級《がっきゅう》）
+■11/20（金）
+1時間目《じかんめ》／調《しら》べ学習《がくしゅう》②
+3時間目《じかんめ》／調《しら》べ学習《がくしゅう》③
+■11/26（木）
+2時間目《じかんめ》／調《しら》べ学習《がくしゅう》発表《はっぴょう》
+3時間目《じかんめ》／自主《じしゅ》研修《けんしゅう》について①（グループ発表《はっぴょう》、まわり方《かた》確認《かくにん》）
+4時間目《じかんめ》／自主《じしゅ》研修《けんしゅう》について②（まわり方《かた》確認《かくにん》）
+■11/27（金）
+1時間目《じかんめ》／修学《しゅうがく》旅行《りょこう》前《まえ》事前《じぜん》検診《けんしん》 → お金《かね》の使《つか》い方《かた》を確認《かくにん》しよう
+3時間目《じかんめ》／お金《かね》の使《つか》い方《かた》を確認《かくにん》しよう（お土産《みやげ》購入《こうにゅう》場所《ばしょ》の確認《かくにん》）
+■12/2（水）
+3時間目《じかんめ》／マナー、移動《いどう》手段《しゅだん》を確認《かくにん》しよう（部屋割《へやわ》り、座席《ざせき》確認《かくにん》）
+■12/3（木）
+2時間目《じかんめ》／目標《もくひょう》を決《き》めよう しおり完成《かんせい》
+3時間目《じかんめ》／結団式《けつだんしき》準備《じゅんび》（役割《やくわり》分担《ぶんたん》、次第《しだい》確認《かくにん》）
+4時間目《じかんめ》／荷物《にもつ》最終《さいしゅう》確認《かくにん》（各《かく》学級《がっきゅう》）
+■12/4（金）
+3時間目《じかんめ》／結団式《けつだんしき》練習《れんしゅう》
+■12/7（月）
+5時間目《じかんめ》／結団式《けつだんしき》
+6時間目《じかんめ》／最終《さいしゅう》確認《かくにん》
+■12/8〜11
+／☆修学《しゅうがく》旅行《りょこう》
+■12/14（月）
+2時間目《じかんめ》／振《ふ》り返《かえ》り（スライドショー、目標《もくひょう》振《ふ》り返《かえ》り、掲示物《けいじぶつ》作成《さくせい》）
+3時間目《じかんめ》／振《ふ》り返《かえ》り 礼状《れいじょう》作成《さくせい》
+4時間目《じかんめ》／振《ふ》り返《かえ》り 礼状《れいじょう》作成《さくせい》
+■12/18（金）
+3時間目《じかんめ》／報告会《ほうこくかい》準備《じゅんび》
+■12/24（木）
+／報告会《ほうこくかい》`,
 usj:`10:00 入園《にゅうえん》
 名探偵《めいたんてい》コナン4Dxへ 移動《いどう》・入場《にゅうじょう》
 ① 名探偵《めいたんてい》コナン4Dx 鑑賞《かんしょう》
@@ -441,55 +480,58 @@ hyoushi:`令和《れいわ》８年度《ねんど》　釜石《かまいし�
 nittei1:`日付：12月8日（火）
 8:35 登校《とうこう》
 9:45 出発式《しゅっぱつしき》
-10:00 学校《がっこう》 発《はつ》
-11:30 おひるごはん　からあげ
+10:00 学校《がっこう》 発《はつ》　［トイレ］
+11:30 花巻《はなまき》空港《くうこう》 着《ちゃく》　おひるごはん　からあげ定食《ていしょく》　［トイレ］
 13:35 花巻《はなまき》空港《くうこう》 発《はつ》　ひこうき
-15:05 大阪《おおさか》空港《くうこう》 着《ちゃく》
-16:00 ホテル に いく
-【見学《けんがく》】梅田《うめだ》スカイビル（行《い》きたい 人《ひと》）
+15:05 大阪《おおさか》空港《くうこう》（伊丹《いたみ》） 着《ちゃく》
+16:00 ハートンホテル西梅田《にしうめだ》 チェックイン
+【見学《けんがく》】梅田《うめだ》スカイビル（行《い》きたい 人《ひと》）　行《い》かない 人《ひと》は ホテルで やすむ　［トイレ］
 18:00 よるごはん　おこのみやき
-19:15 ホテル に かえる
+19:15 ホテル に かえる　［トイレ］
 19:30 おふろ に はいる
 就寝《しゅうしん》準備《じゅんび》・しおり記入《きにゅう》
 21:00 しゅうしん`,
 nittei2:`日付：12月9日（水）
 6:00 きしょう
 6:50 あさごはん　バイキング
-9:00 ホテル 発《はつ》
+9:00 ホテル 発《はつ》　［トイレ］
 【移動《いどう》】でんしゃ
-10:00 【見学《けんがく》】かいゆうかん
-12:00 おひるごはん（ココス）　メニュー：ココスのハンバーグ ＋ ライスのセット　かんらんしゃ に のる
+10:00 【見学《けんがく》】かいゆうかん　［トイレ］
+12:00 【自主《じしゅ》研修《けんしゅう》】天保山《てんぽうざん》マーケットプレース　［トイレ］
+おひるごはん（ココス）　メニュー：ココスのハンバーグ ＋ ライスのセット　かんらんしゃ に のる
 【移動《いどう》】でんしゃ
-16:30 よるごはん　どうとんぼり（たこ焼《や》き くくる）　メニュー：定番《ていばん》たこ焼《や》き（8個《こ》）
+16:30 【自主《じしゅ》研修《けんしゅう》】どうとんぼり　［トイレ］
+よるごはん（たこ焼《や》き くくる）　メニュー：定番《ていばん》たこ焼《や》き（8個《こ》）
 【移動《いどう》】でんしゃ
-19:00 ホテル に かえる
+19:00 ホテル に かえる　［トイレ］
 19:30 おふろ に はいる
 就寝《しゅうしん》準備《じゅんび》・しおり記入《きにゅう》
 21:00 しゅうしん`,
 nittei3:`日付：12月10日（木）
 6:00 きしょう
 6:50 あさごはん　バイキング
-9:30 ホテル 発《はつ》
+9:30 ホテル 発《はつ》　［トイレ］
 【移動《いどう》】でんしゃ
-10:00 USJ
+10:00 USJ 着《ちゃく》　［トイレ］
 12:00 おひるごはん（キノピオ・カフェ）　メニュー：スーパースター・アニバーサリープレート マッシュルームラザニア＆フライドチキン
-18:00 USJ おわり
+よるごはんも USJで
+18:00 USJ 発《はつ》
 【移動《いどう》】でんしゃ
-19:00 ホテル に かえる
+19:00 ホテル に かえる　［トイレ］
 19:30 おふろ に はいる
 就寝《しゅうしん》準備《じゅんび》・しおり記入《きにゅう》
 21:00 しゅうしん`,
 nittei4:`日付：12月11日（金）
 6:00 きしょう
 6:50 あさごはん　バイキング
-8:30 ホテル 発《はつ》
-9:00 【自主《じしゅ》研修《けんしゅう》】大阪《おおさか》ステーションシティ
+8:30 ホテル 発《はつ》　［トイレ］
+9:00 【自主《じしゅ》研修《けんしゅう》】大阪《おおさか》ステーションシティ　［トイレ］
 【移動《いどう》】リムジンバス
-11:00 大阪《おおさか》空港《くうこう》　おひるごはん
+11:00 大阪《おおさか》空港《くうこう》　おひるごはん・買《か》い物《もの》　［トイレ］
 13:30 大阪《おおさか》空港《くうこう》 発《はつ》　ひこうき
-14:45 花巻《はなまき》空港《くうこう》 着《ちゃく》
+14:45 花巻《はなまき》空港《くうこう》 着《ちゃく》　［トイレ］
 15:10 花巻《はなまき》空港《くうこう》 発《はつ》
-16:30 学校《がっこう》 着《ちゃく》　解散《かいさん》`,
+16:30 学校《がっこう》 着《ちゃく》　解散《かいさん》　［トイレ］`,
 kimari:`（１）高校生《こうこうせい》として学《まな》ぶ姿勢《しせい》を忘《わす》れずに行動《こうどう》しましょう。
 （２）ルール・マナーを守《まも》りましょう。
 （３）先生《せんせい》の指示《しじ》に従《したが》い、団体《だんたい》行動《こうどう》をしましょう。
@@ -629,11 +671,12 @@ renraku:`■学校《がっこう》
 const EDIT={
 hyoushi:[['hyoushi','表紙（1行目：学校名と行事名／2行目：行き先／3行目：日付）']],
 kimari:[['kimari','きまり（■ではじまる行＝見出し、★ではじまる行＝さいごの一言）'],['mokuhyo','全体目標（1行に1つ）']],
-nittei:[['nittei1','1日目（1行目は「日付：…」、あとは「時刻 内容」）'],['nittei2','2日目'],['nittei3','3日目'],['nittei4','4日目']],
+nittei:[['nittei1','1日目（1行目は「日付：…」、あとは「時刻 内容」。［トイレ］と書くと 小さく ひかえめに トイレと 出る）'],['nittei2','2日目'],['nittei3','3日目'],['nittei4','4日目']],
 basho:[['basho','行く場所（1行目：名前／2行目：住所／3行目から：どんなところ／「ミッション：」ではじまる行＝写真ミッション。場所と場所の間は空行）']],
 mochimono:[['mochimono','持ち物（1行に1つ。■ではじまる行＝見出し、／のあとはメモ）']],
 furikaeri:[['furi1','1日目の〇をつける項目（1行に1つ）'],['furi2','2日目'],['furi3','3日目'],['furi4','4日目']],
 kozukai:[],
+gakushu:[['gakushu','学習計画（■日付、その下に「時間目／内容」を1行ずつ）']],
 usjme:[['usjme','わたしの USJ（1行に1つ。「時刻 内容」か 内容だけ）']],
 usj:[['usj','USJの回り方（「時刻 内容」。時刻のない行は 前の行の つづき）'],['usjm','ミッション（1行に1つ）'],['usjg','乗る人・休憩の グループ（■ではじまる行＝見出し、その下に名前）']],
 zaseki:[['zasekirule','飛行機の 中の きまり（1行に1つ）']],
@@ -663,6 +706,7 @@ function loadContent(){
 
 /* ---------- icons ---------- */
 const IC={
+book:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M20 10c-4-3-10-3-14-2v24c4-1 10-1 14 2 4-3 10-3 14-2V8c-4-1-10-1-14 2zM20 10v24"/></svg>',
 check:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="6" width="28" height="28" rx="5"/><path d="M13 20l5 5 10-11"/></svg>',
 globe:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><circle cx="20" cy="20" r="15"/><path d="M5 20h30M20 5c-6 8-6 22 0 30M20 5c6 8 6 22 0 30M8 12h24M8 28h24"/></svg>',
 plane:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M20 4c2 0 3 2 3 5v8l13 7v4l-13-3v7l4 3v3l-7-2-7 2v-3l4-3v-7L4 28v-4l13-7V9c0-3 1-5 3-5z"/></svg>',
@@ -679,7 +723,7 @@ gift:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3
  tel:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M10 5h6l3 8-4 3a20 20 0 0 0 9 9l3-4 8 3v6a4 4 0 0 1-4 4C18 34 6 22 6 9a4 4 0 0 1 4-4z"/></svg>',
  cam:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>'
 };
-const EXTRA=[['omiyage','お土産《みやげ》リスト','gift','#e07a1f']];
+const EXTRA=[['omiyage','お土産《みやげ》リスト','gift','#e07a1f','買《か》う 予定《よてい》の お土産《みやげ》'],['gakushu','学習《がくしゅう》計画《けいかく》','book','#4c6ef5','事前《じぜん》・事後《じご》学習《がくしゅう》']];
 const PAGES=[
  ['hyoushi','表紙《ひょうし》・行《い》き先《さき》','cover','#1f6fe0'],
  ['kimari','きまり・目標《もくひょう》','rule','#0f9d8a'],
@@ -713,7 +757,7 @@ function say(){return `<button class="say" data-say>よみあげ</button>`;}
 const V={};
 V.home=()=>`<div class="hero" id="hero">${skyline()}<div class="heroph" id="heroph"></div><div class="t wrap"><h1>${R('修学《しゅうがく》旅行《りょこう》のしおり')}</h1><p>${R(HY[0]||'')}<br>${R((HY[1]||'')+'　'+(HY[2]||''))}</p></div></div>
  <div class="wrap"><div class="menu">${PAGES.map(p=>`<button class="tile ${p[4]?'dark':''}" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b></button>`).join('')}</div>
- <h3 class="exh">${R('しおりの ほか')}</h3><div class="menu exm">${EXTRA.map(p=>`<button class="tile wide" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b><small>${R('買《か》う 予定《よてい》の お土産《みやげ》')}</small></button>`).join('')}</div>
+ <h3 class="exh">${R('しおりの ほか')}</h3><div class="menu exm">${EXTRA.map(p=>`<button class="tile wide" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b><small>${R(p[4]||'')}</small></button>`).join('')}</div>
  <div class="foot">${R('書《か》いたことは この iPad に のこります。')}<br>しおりの内容：${esc(VERSION)}${S.content&&Object.keys(S.content).length?'（この iPad で 先生が 編集ずみ）':''}<br>
  ${S.t?`<details class="edit" open><summary>先生用：トップの 写真</summary><p>行き先の写真などを えらぶと、トップの上に じゅんばんに 大きく出ます（この iPad の中だけに 保存。ネットには 出ません）。けすと 元の イラストに もどります。</p>${PH('top','トップに出す 写真を えらぶ')}</details>
  <details class="edit" open><summary>先生用：ほかの iPad に 内容を うつす</summary><p>しおりの内容（各ページで編集したもの）を、ほかの iPad に同じようにうつせます。おてほん・生徒の手書きはうつりません。</p>
@@ -735,7 +779,7 @@ V.kimari=()=>`<div class="sec"><h3>${R('き ま り')} ${say()}</h3><div class="
  <div class="sec"><h3>${R('個人《こじん》目標《もくひょう》')}</h3>${HW('goal_me',2,3,'','じぶんの もくひょうを 書《か》こう')}</div>`;
 let day=+(S.f._day||1);
 V.nittei=()=>{const d=DAYS[day-1];return `<div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
- <div class="sec"><h3>${R('日程《にってい》')}　${d.n}日目　${d.date}</h3><div class="sched">${d.rows.map((r,i)=>{const k=`sc${d.n}_${i}`;const tx=R(r[1]).replace(/【([^】]+)】/,'<span class="tag">$1</span>');
+ <div class="sec"><h3>${R('日程《にってい》')}　${d.n}日目　${d.date}</h3><div class="sched">${d.rows.map((r,i)=>{const k=`sc${d.n}_${i}`;const tx=R(r[1]).replace(/【([^】]+)】/,'<span class="tag">$1</span>').replace(/［トイレ］/g,'<span class="wc">トイレ</span>');
   return `<div class="tm">${r[0]}</div><div><div>${tx}<div class="rowph">${PH('p_'+k,'しゃしんを えらぶ')}</div></div></div><div><button class="done" data-c="${k}" aria-pressed="${!!S.c[k]}">できた</button></div>`}).join('')}</div></div>
  <div class="sec">${HW('memo_d'+d.n,2.4,3,'メモ')}</div>`;};
 const stampHTML=()=>`<div class="sec stampcard"><h3>${R('ミッション スタンプ')} <span class="scount" data-scount></span></h3><p>${R('しゃしん ミッションを クリアすると スタンプが もらえるよ！')}</p><div class="stamps">${PLACES.map((p,i)=>`<div class="stamp" data-stamp="${i}"><span class="sc">${i+1}</span><b>${R(p[0])}</b></div>`).join('')}</div></div>`;
@@ -801,6 +845,8 @@ V.heya=()=>{const I=lns(TXT('heyainfo'));return `<div class="sec"><h3>${R('ホ�
   :`<div class="room"><div class="rno">${R(v.no)||'　'}</div>${v.nm.filter(Boolean).map(x=>`<div>${R(x)}</div>`).join('')||'<div class="rempty">　</div>'}</div>`;}).join('')}</div>
  ${S.t?`<div class="row" style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="umb umwide" data-roomn="1">＋ 部屋を たす</button>${roomN()>1?`<button class="umb umwide umdel" data-roomn="-1">さいごの 部屋を けす</button>`:''}</div>`:''}</div>
  <div class="sec"><h3>${R('部屋《へや》の 図《ず》')}</h3>${bigPh('heyamap','先生用：部屋の 図の 写真を 入れられます')}</div>`;};
+V.gakushu=()=>`<div class="sec"><h3>${R('学習《がくしゅう》計画《けいかく》（事前《じぜん》・事後《じご》）')}</h3><p>${R('結団式《けつだんしき》 12/7（月）5時間目《じかんめ》、報告会《ほうこくかい》 12/24（木）')}</p>
+ <div class="gk">${heads(TXT('gakushu')).map(([h,l])=>`<div class="gkd ${/〜/.test(h)?'trip':''}"><b class="gkh">${R(h)}</b><div>${l.map(x=>{const a=x.split('／');return `<div class="gkr"><span class="gkt">${R(a.length>1?a[0]:'')}</span><span>${R(a.length>1?a.slice(1).join('／'):x)}</span></div>`;}).join('')}</div></div>`).join('')}</div></div>`;
 V.mochimono=()=>{let out='',h=-1,first=true;
  for(const m of MOCHI){if(m.h!=null){if(!first)out+=mmAdd(h);h=m.li;out+=`<h3 style="margin:18px 0 8px">${R(m.h)}</h3>`;first=false;continue;}first=false;
   out+=`<div class="mmrow"><button class="chk" data-c="mm${m.i}" aria-pressed="${!!S.c['mm'+m.i]}" style="margin-bottom:8px"><span class="box">${S.c['mm'+m.i]?'✓':''}</span><span>${R(m.t)}${m.m?`<br><small style="color:var(--sub)">${R(m.m)}</small>`:''}</span></button>${S.t?`<button class="mmdel" data-mdel="${m.li}" aria-label="${esc(m.t)}を けす">×</button>`:''}</div>`;}
@@ -870,7 +916,7 @@ async function printBlocks(){loadContent();const B=[];const H=(t)=>`<h2 class="p
  if(RULE_END)B.push(`<p><b>${R(RULE_END)}</b></p>`);
  B.push(H('全体《ぜんたい》目標《もくひょう》'),`<ol class="pl">${GOALS.map(r=>`<li>${R(r)}</li>`).join('')}</ol>`,`<div class="pblk"><b>${R('個人《こじん》目標《もくひょう》')}</b>${await pImg('goal_me',150)}</div>`);
  for(const d of DAYS){B.push(BR,H(`日程《にってい》　${d.n}日目《にちめ》　${d.date}`));
-  for(let i=0;i<d.rows.length;i++){const r=d.rows[i],k=`sc${d.n}_${i}`;B.push(`<div class="psc"><span class="ptm">${esc(r[0])}</span><span>${R(r[1])}</span><span class="pdone">${S.c[k]?'できた ✓':''}</span></div>${await pPh('p_'+k)}`);}
+  for(let i=0;i<d.rows.length;i++){const r=d.rows[i],k=`sc${d.n}_${i}`;B.push(`<div class="psc"><span class="ptm">${esc(r[0])}</span><span>${R(r[1]).replace(/［トイレ］/g,'<small style="color:#8a94b0">トイレ</small>')}</span><span class="pdone">${S.c[k]?'できた ✓':''}</span></div>${await pPh('p_'+k)}`);}
   B.push(`<div class="pblk"><b>メモ</b>${await pImg('memo_d'+d.n,110)}</div>`);}
  B.push(BR,H('行《い》く場所《ばしょ》'));
  for(let i=0;i<PLACES.length;i++){const p=PLACES[i];B.push(`<div class="pblk pplace"><h3>${R(p[0])}</h3><div class="psub">${R(p[1])}</div>${p[2].map(x=>`<div>・${R(x)}</div>`).join('')}<b>しらべたこと</b>${await pImg('pl'+i,110)}<b>しゃしん ミッション：${R(p[3]||'')}</b>${await pPh('pp'+i)}</div>`);}
