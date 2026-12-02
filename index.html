@@ -311,7 +311,7 @@ input.seat{font:inherit;font-size:18px;font-weight:700;width:100%;border-style:d
 table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px solid #333;width:110px;height:26px;text-align:center}table.pseat td.pa{border:0;width:30px}
 @media (max-width:640px){.seatgrid{grid-template-columns:1fr 1fr 22px 1fr 1fr;gap:5px}.seat{font-size:15px;min-height:48px}input.seat{font-size:14px}}
 .room input{display:block;width:100%;font:inherit;text-align:center;border:2px dashed #c9a36b;border-radius:8px;background:#fff;padding:6px;margin-top:6px}.room input.rnoin{font-size:22px;font-weight:800;border-style:solid;border-color:#8a5a2b;margin:0 auto 4px;width:70%}.rempty{min-height:1.5em}
-.wc{margin-left:8px;color:#9aa3b8;font-size:13px;font-weight:400;white-space:nowrap}
+.wc{margin-left:8px;color:#a3abbf;white-space:nowrap}.wci{width:16px;height:16px;vertical-align:-2px}
 .gk{display:grid;gap:8px}.gkd{display:grid;grid-template-columns:130px 1fr;gap:10px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}.gkd.trip{background:#fff7e0;border-color:#ffc21a}.gkh{font-size:18px;color:#4c6ef5}
 .gkr{display:flex;gap:10px;padding:2px 0}.gkt{flex:none;min-width:76px;color:#4d5672;font-weight:700}
 @media (max-width:640px){.gkd{grid-template-columns:1fr}.bar .tsm .rr{white-space:normal}.bar .tsm{max-width:96px;white-space:normal!important;line-height:1.3}}
@@ -370,7 +370,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/02 20:38';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/02 20:42';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -483,7 +483,7 @@ nittei1:`日付：12月8日（火）
 10:00 学校《がっこう》 発《はつ》　［トイレ］
 11:30 花巻《はなまき》空港《くうこう》 着《ちゃく》　おひるごはん　からあげ定食《ていしょく》　［トイレ］
 13:35 花巻《はなまき》空港《くうこう》 発《はつ》　ひこうき
-15:05 大阪《おおさか》空港《くうこう》（伊丹《いたみ》） 着《ちゃく》
+15:05 大阪《おおさか》空港《くうこう》（伊丹《いたみ》） 着《ちゃく》　［トイレ］
 16:00 ハートンホテル西梅田《にしうめだ》 チェックイン
 【見学《けんがく》】梅田《うめだ》スカイビル（行《い》きたい 人《ひと》）　行《い》かない 人《ひと》は ホテルで やすむ　［トイレ］
 18:00 よるごはん　おこのみやき
@@ -671,7 +671,7 @@ renraku:`■学校《がっこう》
 const EDIT={
 hyoushi:[['hyoushi','表紙（1行目：学校名と行事名／2行目：行き先／3行目：日付）']],
 kimari:[['kimari','きまり（■ではじまる行＝見出し、★ではじまる行＝さいごの一言）'],['mokuhyo','全体目標（1行に1つ）']],
-nittei:[['nittei1','1日目（1行目は「日付：…」、あとは「時刻 内容」。［トイレ］と書くと 小さく ひかえめに トイレと 出る）'],['nittei2','2日目'],['nittei3','3日目'],['nittei4','4日目']],
+nittei:[['nittei1','1日目（1行目は「日付：…」、あとは「時刻 内容」。［トイレ］と書くと 小さな トイレマークが 出る）'],['nittei2','2日目'],['nittei3','3日目'],['nittei4','4日目']],
 basho:[['basho','行く場所（1行目：名前／2行目：住所／3行目から：どんなところ／「ミッション：」ではじまる行＝写真ミッション。場所と場所の間は空行）']],
 mochimono:[['mochimono','持ち物（1行に1つ。■ではじまる行＝見出し、／のあとはメモ）']],
 furikaeri:[['furi1','1日目の〇をつける項目（1行に1つ）'],['furi2','2日目'],['furi3','3日目'],['furi4','4日目']],
@@ -779,7 +779,7 @@ V.kimari=()=>`<div class="sec"><h3>${R('き ま り')} ${say()}</h3><div class="
  <div class="sec"><h3>${R('個人《こじん》目標《もくひょう》')}</h3>${HW('goal_me',2,3,'','じぶんの もくひょうを 書《か》こう')}</div>`;
 let day=+(S.f._day||1);
 V.nittei=()=>{const d=DAYS[day-1];return `<div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
- <div class="sec"><h3>${R('日程《にってい》')}　${d.n}日目　${d.date}</h3><div class="sched">${d.rows.map((r,i)=>{const k=`sc${d.n}_${i}`;const tx=R(r[1]).replace(/【([^】]+)】/,'<span class="tag">$1</span>').replace(/［トイレ］/g,'<span class="wc">トイレ</span>');
+ <div class="sec"><h3>${R('日程《にってい》')}　${d.n}日目　${d.date}</h3><div class="sched">${d.rows.map((r,i)=>{const k=`sc${d.n}_${i}`;const tx=R(r[1]).replace(/【([^】]+)】/,'<span class="tag">$1</span>').replace(/［トイレ］/g,'<span class="wc"><svg class="wci" viewBox="0 0 24 24" role="img" aria-label="トイレ"><g fill="currentColor"><circle cx="7" cy="4" r="2"/><path d="M5 7.5h4a1 1 0 0 1 1 1V14H8.6v8H5.4v-8H4V8.5a1 1 0 0 1 1-1z"/><circle cx="17" cy="4" r="2"/><path d="M15.4 7.5h3.2l2.2 7.5h-2.3V22h-2.6v-7h-2.3z"/><rect x="11.6" y="3" width="0.8" height="19"/></g></svg></span>');
   return `<div class="tm">${r[0]}</div><div><div>${tx}<div class="rowph">${PH('p_'+k,'しゃしんを えらぶ')}</div></div></div><div><button class="done" data-c="${k}" aria-pressed="${!!S.c[k]}">できた</button></div>`}).join('')}</div></div>
  <div class="sec">${HW('memo_d'+d.n,2.4,3,'メモ')}</div>`;};
 const stampHTML=()=>`<div class="sec stampcard"><h3>${R('ミッション スタンプ')} <span class="scount" data-scount></span></h3><p>${R('しゃしん ミッションを クリアすると スタンプが もらえるよ！')}</p><div class="stamps">${PLACES.map((p,i)=>`<div class="stamp" data-stamp="${i}"><span class="sc">${i+1}</span><b>${R(p[0])}</b></div>`).join('')}</div></div>`;
@@ -916,7 +916,7 @@ async function printBlocks(){loadContent();const B=[];const H=(t)=>`<h2 class="p
  if(RULE_END)B.push(`<p><b>${R(RULE_END)}</b></p>`);
  B.push(H('全体《ぜんたい》目標《もくひょう》'),`<ol class="pl">${GOALS.map(r=>`<li>${R(r)}</li>`).join('')}</ol>`,`<div class="pblk"><b>${R('個人《こじん》目標《もくひょう》')}</b>${await pImg('goal_me',150)}</div>`);
  for(const d of DAYS){B.push(BR,H(`日程《にってい》　${d.n}日目《にちめ》　${d.date}`));
-  for(let i=0;i<d.rows.length;i++){const r=d.rows[i],k=`sc${d.n}_${i}`;B.push(`<div class="psc"><span class="ptm">${esc(r[0])}</span><span>${R(r[1]).replace(/［トイレ］/g,'<small style="color:#8a94b0">トイレ</small>')}</span><span class="pdone">${S.c[k]?'できた ✓':''}</span></div>${await pPh('p_'+k)}`);}
+  for(let i=0;i<d.rows.length;i++){const r=d.rows[i],k=`sc${d.n}_${i}`;B.push(`<div class="psc"><span class="ptm">${esc(r[0])}</span><span>${R(r[1]).replace(/［トイレ］/g,'<span style="color:#8a94b0"><svg class="wci" viewBox="0 0 24 24" role="img" aria-label="トイレ"><g fill="currentColor"><circle cx="7" cy="4" r="2"/><path d="M5 7.5h4a1 1 0 0 1 1 1V14H8.6v8H5.4v-8H4V8.5a1 1 0 0 1 1-1z"/><circle cx="17" cy="4" r="2"/><path d="M15.4 7.5h3.2l2.2 7.5h-2.3V22h-2.6v-7h-2.3z"/><rect x="11.6" y="3" width="0.8" height="19"/></g></svg></span>')}</span><span class="pdone">${S.c[k]?'できた ✓':''}</span></div>${await pPh('p_'+k)}`);}
   B.push(`<div class="pblk"><b>メモ</b>${await pImg('memo_d'+d.n,110)}</div>`);}
  B.push(BR,H('行《い》く場所《ばしょ》'));
  for(let i=0;i<PLACES.length;i++){const p=PLACES[i];B.push(`<div class="pblk pplace"><h3>${R(p[0])}</h3><div class="psub">${R(p[1])}</div>${p[2].map(x=>`<div>・${R(x)}</div>`).join('')}<b>しらべたこと</b>${await pImg('pl'+i,110)}<b>しゃしん ミッション：${R(p[3]||'')}</b>${await pPh('pp'+i)}</div>`);}
