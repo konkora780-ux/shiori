@@ -315,6 +315,7 @@ table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px soli
 .gk{display:grid;gap:8px}.gkd{display:grid;grid-template-columns:130px 1fr;gap:10px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}.gkd.trip{background:#fff7e0;border-color:#ffc21a}.gkh{font-size:18px;color:#4c6ef5}
 .gkr{display:flex;gap:10px;padding:2px 0}.gkt{flex:none;min-width:76px;color:#4d5672;font-weight:700}
 @media (max-width:640px){.gkd{grid-template-columns:1fr}.bar .tsm .rr{white-space:normal}.bar .tsm{max-width:96px;white-space:normal!important;line-height:1.3}}
+.wcnote{color:#6b7280;font-size:15px}.wcl{display:grid;gap:10px}.wcc{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}.wcc.yes{border-color:#9fb7d9;background:#f7faff}.wch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.wcb{font-size:14px;color:#6b7280}.wcc.yes .wcb{color:#3b5bdb;font-weight:700}.wcr{font-size:15px;color:#4d5672;padding:2px 0 2px 1em;text-indent:-1em}.wcr::before{content:'・'}
 </style>
 
 <div id="app"></div>
@@ -370,12 +371,47 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/02 20:42';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/02 20:45';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
    ・行く場所・連絡先は、空行（何も書かない行）で区切ります */
 const DEF={
+toilet:`■学校
+ベッド：調査中
+
+■花巻空港
+ベッド：調査中
+
+■大阪空港（伊丹）
+ベッド：調査中
+
+■ハートンホテル西梅田
+ベッド：調査中
+
+■梅田スカイビル
+ベッド：調査中
+
+■海遊館
+ベッド：調査中
+
+■天保山マーケットプレース
+ベッド：調査中
+
+■道頓堀
+ベッド：調査中
+
+■ユニバーサル・スタジオ・ジャパン
+ベッド：あり
+救護所（ファーストエイド）ハリウッド・エリア、入ってすぐ右手側：昇降式ベッド3台。男女関係なく使える。いちばん確実
+救護所（サウスファーストエイド）サンフランシスコ・エリア：昇降式ベッド1台
+介護ベッドのある化粧室：パーク内3か所＋エントランス外1か所（公式）
+パーク内の候補：ハリウッド スタジオギフト・ウエスト側／ニューヨーク ルイズN.Y.ピザパーラーの奥／アミティ・ビレッジ アミティ・ランディング・レストランの横
+ワンダーランド（エルモのバブル・バブル付近）は大人用ベッドなし
+※男性トイレ内か多目的かは未確認。入園したらゲストサービスで確認する
+
+■大阪ステーションシティ
+ベッド：調査中`,
 gakushu:`■11/19（木）
 2時間目《じかんめ》／事前《じぜん》学習《がくしゅう》（目的《もくてき》、行先《いきさき》、日程《にってい》、学習《がくしゅう》計画《けいかく》の確認《かくにん》）
 3時間目《じかんめ》／調《しら》べ学習《がくしゅう》の役割《やくわり》分担《ぶんたん》をしよう
@@ -512,7 +548,7 @@ nittei3:`日付：12月10日（木）
 6:50 あさごはん　バイキング
 9:30 ホテル 発《はつ》　［トイレ］
 【移動《いどう》】でんしゃ
-10:00 USJ 着《ちゃく》　［トイレ］
+10:00 USJ 着《ちゃく》　［トイレ・ベッド］
 12:00 おひるごはん（キノピオ・カフェ）　メニュー：スーパースター・アニバーサリープレート マッシュルームラザニア＆フライドチキン
 よるごはんも USJで
 18:00 USJ 発《はつ》
@@ -676,6 +712,7 @@ basho:[['basho','行く場所（1行目：名前／2行目：住所／3行目か
 mochimono:[['mochimono','持ち物（1行に1つ。■ではじまる行＝見出し、／のあとはメモ）']],
 furikaeri:[['furi1','1日目の〇をつける項目（1行に1つ）'],['furi2','2日目'],['furi3','3日目'],['furi4','4日目']],
 kozukai:[],
+toilet:[['toilet','トイレ情報（■場所、次の行「ベッド：あり／なし／調査中」、そのあと メモを1行ずつ）']],
 gakushu:[['gakushu','学習計画（■日付、その下に「時間目／内容」を1行ずつ）']],
 usjme:[['usjme','わたしの USJ（1行に1つ。「時刻 内容」か 内容だけ）']],
 usj:[['usj','USJの回り方（「時刻 内容」。時刻のない行は 前の行の つづき）'],['usjm','ミッション（1行に1つ）'],['usjg','乗る人・休憩の グループ（■ではじまる行＝見出し、その下に名前）']],
@@ -706,6 +743,7 @@ function loadContent(){
 
 /* ---------- icons ---------- */
 const IC={
+wc:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="4" r="2"/><path d="M5 7.5h4a1 1 0 0 1 1 1V14H8.6v8H5.4v-8H4V8.5a1 1 0 0 1 1-1z"/><circle cx="17" cy="4" r="2"/><path d="M15.4 7.5h3.2l2.2 7.5h-2.3V22h-2.6v-7h-2.3z"/></svg>',
 book:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M20 10c-4-3-10-3-14-2v24c4-1 10-1 14 2 4-3 10-3 14-2V8c-4-1-10-1-14 2zM20 10v24"/></svg>',
 check:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="6" width="28" height="28" rx="5"/><path d="M13 20l5 5 10-11"/></svg>',
 globe:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><circle cx="20" cy="20" r="15"/><path d="M5 20h30M20 5c-6 8-6 22 0 30M20 5c6 8 6 22 0 30M8 12h24M8 28h24"/></svg>',
@@ -723,7 +761,7 @@ gift:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3
  tel:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M10 5h6l3 8-4 3a20 20 0 0 0 9 9l3-4 8 3v6a4 4 0 0 1-4 4C18 34 6 22 6 9a4 4 0 0 1 4-4z"/></svg>',
  cam:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>'
 };
-const EXTRA=[['omiyage','お土産《みやげ》リスト','gift','#e07a1f','買《か》う 予定《よてい》の お土産《みやげ》'],['gakushu','学習《がくしゅう》計画《けいかく》','book','#4c6ef5','事前《じぜん》・事後《じご》学習《がくしゅう》']];
+const EXTRA=[['omiyage','お土産《みやげ》リスト','gift','#e07a1f','買《か》う 予定《よてい》の お土産《みやげ》'],['toilet','トイレ情報《じょうほう》','wc','#8a94b0',''],['gakushu','学習《がくしゅう》計画《けいかく》','book','#4c6ef5','事前《じぜん》・事後《じご》学習《がくしゅう》']];
 const PAGES=[
  ['hyoushi','表紙《ひょうし》・行《い》き先《さき》','cover','#1f6fe0'],
  ['kimari','きまり・目標《もくひょう》','rule','#0f9d8a'],
@@ -779,7 +817,7 @@ V.kimari=()=>`<div class="sec"><h3>${R('き ま り')} ${say()}</h3><div class="
  <div class="sec"><h3>${R('個人《こじん》目標《もくひょう》')}</h3>${HW('goal_me',2,3,'','じぶんの もくひょうを 書《か》こう')}</div>`;
 let day=+(S.f._day||1);
 V.nittei=()=>{const d=DAYS[day-1];return `<div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
- <div class="sec"><h3>${R('日程《にってい》')}　${d.n}日目　${d.date}</h3><div class="sched">${d.rows.map((r,i)=>{const k=`sc${d.n}_${i}`;const tx=R(r[1]).replace(/【([^】]+)】/,'<span class="tag">$1</span>').replace(/［トイレ］/g,'<span class="wc"><svg class="wci" viewBox="0 0 24 24" role="img" aria-label="トイレ"><g fill="currentColor"><circle cx="7" cy="4" r="2"/><path d="M5 7.5h4a1 1 0 0 1 1 1V14H8.6v8H5.4v-8H4V8.5a1 1 0 0 1 1-1z"/><circle cx="17" cy="4" r="2"/><path d="M15.4 7.5h3.2l2.2 7.5h-2.3V22h-2.6v-7h-2.3z"/><rect x="11.6" y="3" width="0.8" height="19"/></g></svg></span>');
+ <div class="sec"><h3>${R('日程《にってい》')}　${d.n}日目　${d.date}</h3><div class="sched">${d.rows.map((r,i)=>{const k=`sc${d.n}_${i}`;const tx=R(r[1]).replace(/【([^】]+)】/,'<span class="tag">$1</span>').replace(/［トイレ・ベッド］/g,()=>'<span class="wc">'+WCI+BEDI+'</span>').replace(/［トイレ］/g,'<span class="wc"><svg class="wci" viewBox="0 0 24 24" role="img" aria-label="トイレ"><g fill="currentColor"><circle cx="7" cy="4" r="2"/><path d="M5 7.5h4a1 1 0 0 1 1 1V14H8.6v8H5.4v-8H4V8.5a1 1 0 0 1 1-1z"/><circle cx="17" cy="4" r="2"/><path d="M15.4 7.5h3.2l2.2 7.5h-2.3V22h-2.6v-7h-2.3z"/><rect x="11.6" y="3" width="0.8" height="19"/></g></svg></span>');
   return `<div class="tm">${r[0]}</div><div><div>${tx}<div class="rowph">${PH('p_'+k,'しゃしんを えらぶ')}</div></div></div><div><button class="done" data-c="${k}" aria-pressed="${!!S.c[k]}">できた</button></div>`}).join('')}</div></div>
  <div class="sec">${HW('memo_d'+d.n,2.4,3,'メモ')}</div>`;};
 const stampHTML=()=>`<div class="sec stampcard"><h3>${R('ミッション スタンプ')} <span class="scount" data-scount></span></h3><p>${R('しゃしん ミッションを クリアすると スタンプが もらえるよ！')}</p><div class="stamps">${PLACES.map((p,i)=>`<div class="stamp" data-stamp="${i}"><span class="sc">${i+1}</span><b>${R(p[0])}</b></div>`).join('')}</div></div>`;
@@ -847,6 +885,11 @@ V.heya=()=>{const I=lns(TXT('heyainfo'));return `<div class="sec"><h3>${R('ホ�
  <div class="sec"><h3>${R('部屋《へや》の 図《ず》')}</h3>${bigPh('heyamap','先生用：部屋の 図の 写真を 入れられます')}</div>`;};
 V.gakushu=()=>`<div class="sec"><h3>${R('学習《がくしゅう》計画《けいかく》（事前《じぜん》・事後《じご》）')}</h3><p>${R('結団式《けつだんしき》 12/7（月）5時間目《じかんめ》、報告会《ほうこくかい》 12/24（木）')}</p>
  <div class="gk">${heads(TXT('gakushu')).map(([h,l])=>`<div class="gkd ${/〜/.test(h)?'trip':''}"><b class="gkh">${R(h)}</b><div>${l.map(x=>{const a=x.split('／');return `<div class="gkr"><span class="gkt">${R(a.length>1?a[0]:'')}</span><span>${R(a.length>1?a.slice(1).join('／'):x)}</span></div>`;}).join('')}</div></div>`).join('')}</div></div>`;
+const WCI='<svg class="wci" viewBox="0 0 24 24" role="img" aria-label="トイレ"><g fill="currentColor"><circle cx="7" cy="4" r="2"/><path d="M5 7.5h4a1 1 0 0 1 1 1V14H8.6v8H5.4v-8H4V8.5a1 1 0 0 1 1-1z"/><circle cx="17" cy="4" r="2"/><path d="M15.4 7.5h3.2l2.2 7.5h-2.3V22h-2.6v-7h-2.3z"/><rect x="11.6" y="3" width="0.8" height="19"/></g></svg>';
+const BEDI='<svg class="wci" viewBox="0 0 24 24" role="img" aria-label="ベッド"><path fill="currentColor" d="M2 6h2v8h18v6h-2v-3H4v3H2zM6 9.5a2 2 0 1 1 4 0 2 2 0 0 1-4 0zM11 9h7a4 4 0 0 1 4 4H11z"/></svg>';
+V.toilet=()=>`<div class="sec"><h3>${R('トイレ情報《じょうほう》')}</h3><p class="wcnote">${WCI} ${R('トイレ')}　${BEDI} ${R('大人用《おとなよう》ベッドが ある')}</p>${S.t?`<p class="mmnote">内容は 上の「編集する」で かえられます。</p>`:''}
+ <div class="wcl">${heads(TXT('toilet')).map(([h,l])=>{const bl=l.find(x=>/^ベッド[:：]/.test(x))||'';const bv=bl.replace(/^ベッド[:：]\s*/,'');const rest=l.filter(x=>x!==bl);
+  return `<div class="wcc ${/あり/.test(bv)?'yes':/なし/.test(bv)?'no':'tbd'}"><div class="wch"><b>${R(h)}</b><span class="wcb">${/あり/.test(bv)?BEDI+' ベッド あり':/なし/.test(bv)?'ベッド なし（トイレのみ）':'ベッド '+esc(bv||'未確認')}</span></div>${rest.map(x=>`<div class="wcr">${R(x)}</div>`).join('')}</div>`;}).join('')}</div></div>`;
 V.mochimono=()=>{let out='',h=-1,first=true;
  for(const m of MOCHI){if(m.h!=null){if(!first)out+=mmAdd(h);h=m.li;out+=`<h3 style="margin:18px 0 8px">${R(m.h)}</h3>`;first=false;continue;}first=false;
   out+=`<div class="mmrow"><button class="chk" data-c="mm${m.i}" aria-pressed="${!!S.c['mm'+m.i]}" style="margin-bottom:8px"><span class="box">${S.c['mm'+m.i]?'✓':''}</span><span>${R(m.t)}${m.m?`<br><small style="color:var(--sub)">${R(m.m)}</small>`:''}</span></button>${S.t?`<button class="mmdel" data-mdel="${m.li}" aria-label="${esc(m.t)}を けす">×</button>`:''}</div>`;}
