@@ -322,6 +322,8 @@ table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px soli
 .grid.rb i{position:relative;padding-top:calc(100cqw/var(--c)*.3);background-origin:content-box;background-clip:content-box;box-shadow:inset 0 calc(100cqw/var(--c)*.3) 0 #f6f8fc}
 .grid.rb i::after{content:'';position:absolute;left:0;right:0;top:calc(100cqw/var(--c)*.3);border-top:1px dashed #c9d6ea}
 .grid i[data-r]::before{content:attr(data-r);position:absolute;top:0;left:0;width:calc(100% * var(--n,1));height:calc(100cqw/var(--c)*.3);display:flex;align-items:center;justify-content:center;font:700 calc(100cqw/var(--c)*.19) system-ui,sans-serif;color:#33415c;white-space:nowrap;z-index:2;letter-spacing:.05em}
+.hwclr{border:0;background:none;color:#c0392b;font-size:15px;text-decoration:underline;padding:4px 8px}.hwclr.arm{background:#c0392b;color:#fff;border-radius:8px;text-decoration:none}body:not(.tmode) .hwclr{display:none!important}
+#mis{background:#fff4d6;border-radius:10px;padding:6px 10px;gap:10px;flex-wrap:wrap}
 </style>
 
 <div id="app"></div>
@@ -340,6 +342,7 @@ table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px soli
     <button id="ok" class="ok">かけた！</button>
   </div>
   <div id="nav" class="nav1" hidden><button id="prv">◀ まえ</button><span id="cnt">1 / 1</span><button id="nxt">つぎ ▶</button><button id="clr1">この字 けす</button></div>
+  <div id="mis" class="nav1" hidden><span>前に 書いた 字が おてほんと 合いません</span><button id="misnew">けして 書きなおす</button><button id="miskeep">このまま</button></div>
   <div id="strip" hidden></div>
   <div class="area2"><div id="cvw"><div id="pg"></div><canvas id="cv"></canvas></div></div>
 </div>
@@ -377,7 +380,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/03 10:30';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/03 10:32';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -840,6 +843,7 @@ function HW(k,ratio,lines,label,ph,def){
  return `<div class="hwwrap">${label?`<div class="hwlab">${R(label)}</div>`:''}
  <div class="hw" role="button" tabindex="0" data-k="${k}" data-def="${esc(def||'')}" data-l="${lines}" data-lab="${esc(label||ph||'')}" style="--l:${lines};aspect-ratio:${ratio};background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(100%/${lines} - 2px),var(--pline) calc(100%/${lines} - 2px),var(--pline) calc(100%/${lines}))"><div class="guide" data-g="${k}">${esc(t)}</div><span class="ph" ${t?'hidden':''}>${R(ph||'タップして 書《か》こう')}</span></div>
  <button class="rdb${k==='sk_kanso'?' big':''}" data-rd="${k}" ${t?'':'hidden'}>${k==='sk_kanso'?R('📄 発表《はっぴょう》の 原稿《げんこう》を 出《だ》す'):'📖 よむ'}</button>
+ <button class="hwclr" data-hwclr="${k}">${R('書《か》いた 字《じ》を けす（先生《せんせい》）')}</button>
  <button class="kb" data-kb="${k}">${R('おてほんを 入力《にゅうりょく》（先生《せんせい》）')}</button>
  <textarea class="kbt" placeholder="おてほん（先生が入力）ふりがなは 協力《きょうりょく》。長い ことばは 修学《しゅうがく》旅行《りょこう》 のように 分けて 書く" data-t="${k}" rows="${Math.min(lines,3)}" ${t?'':'hidden'}>${esc(t)}</textarea></div>`;
 }
@@ -1004,8 +1008,13 @@ function fitH(el){el.style.height='';const w=el.getBoundingClientRect().width;if
 addEventListener('resize',()=>$$('.hw.gm').forEach(fitH));
 /* 書いた 画像の マス数（1マス160px）が 今の おてほんと ちがうときは、画像に 合わせて マス目を つくりなおす */
 function matchImg(el){const im=el.querySelector('img');if(!im||!im.naturalWidth)return;const nw=im.naturalWidth,nh=im.naturalHeight;if(nw%160||nh%160)return;
- const C=nw/160,r=nh/160,B=+el.dataset.gb||0;if(C===+el.style.getPropertyValue('--c')&&r===+el.dataset.rows){slices(el);return;}const g=el.querySelector('.guide');
+ const C=nw/160,r=nh/160,B=+el.dataset.gb||0;if(C===+el.style.getPropertyValue('--c')&&r===+el.dataset.rows){slices(el);rubyCheck(el);return;}const g=el.querySelector('.guide');
  el.style.setProperty('--c',C);el.style.aspectRatio=C+'/'+r;el.style.maxWidth=C*130+'px';el.dataset.gr=r/C;el.dataset.gb=0;el.dataset.rows=r;g.classList.toggle('rb',false);g.innerHTML='<i></i>'.repeat(C*r);fitH(el);slices(el);}
+function noRuby(el){if(!(+el.dataset.gb))return;const g=el.querySelector('.guide'),C=+el.style.getPropertyValue('--c'),r=+el.dataset.rows;
+ g.classList.toggle('rb',false);g.querySelectorAll('i[data-r]').forEach(i=>i.removeAttribute('data-r'));el.dataset.gb=0;el.dataset.gr=r/C;el.style.aspectRatio=C+'/'+r;fitH(el);slices(el);}
+const HG=k=>S.f['hg_'+k];
+async function rubyCheck(el){if(!(+el.dataset.gb))return;const k=el.dataset.k,hg=S.f['hg_'+k];if(hg!=null&&hg!==GT(k))return noRuby(el);
+ const n=[...el.querySelectorAll('.grid i')].filter(i=>i.textContent).length;const h=await iget('hs:'+k);if(Array.isArray(h)&&h.length!==n)noRuby(el);else if(h&&Array.isArray(h.g)){const now=[...el.querySelectorAll('.grid i')].map(i=>i.textContent).filter(x=>x).join('');if(h.g.join('')!==now)noRuby(el);}}
 /* 書いた 画像を 1行ずつ 切って、ふりがな段の 下の マスに 合わせて ならべる */
 function slices(el){el.querySelector('.sls')?.remove();const im=el.querySelector('img');if(!im||!el.classList.contains('gm')||!im.getAttribute('src'))return;
  const R=+el.dataset.rows||1,B=+el.dataset.gb||0,T=R*(1+B),u=im.getAttribute('src').replace(/"/g,'%22');let h='';
@@ -1259,6 +1268,9 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
  if(t.dataset.day){day=+t.dataset.day;S.f._day=day;save();route();return;}
  if(t.dataset.c){const k=t.dataset.c;S.c[k]=!S.c[k];save();t.setAttribute('aria-pressed',!!S.c[k]);if(k.startsWith('um_')||k.startsWith('ue_')){const y=scrollY;route();scrollTo(0,y);return;}const b=t.querySelector('.box');if(b)b.textContent=S.c[k]?'✓':'';return;}
  if(t.classList.contains('hw')){openPad(t);return;}
+ if(t.dataset.hwclr){const k=t.dataset.hwclr;if(!t.classList.contains('arm')){t.classList.add('arm');t.dataset.lab0=t.innerHTML;t.textContent='もう一度 おすと けします';clearTimeout(t._tm);t._tm=setTimeout(()=>{t.classList.remove('arm');t.innerHTML=t.dataset.lab0;},4000);return;}
+  clearTimeout(t._tm);t.classList.remove('arm');t.innerHTML=t.dataset.lab0;
+  (async()=>{await iset('hw:'+k,null);await iset('hs:'+k,null);S.f['hg_'+k]=null;save();const el=$(`.hw[data-k="${k}"]`);if(el){el.classList.remove('written');el.querySelector('img')?.remove();el.querySelector('.sls')?.remove();applyGuide(el);}})();return;}
  if(t.dataset.kb){const ta=$(`[data-t="${t.dataset.kb}"]`);ta.hidden=false;ta.focus();return;}
  if(t.dataset.del){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='ほんとうに けす？';return;}
   const k=t.dataset.del;if(k==='top'&&S.f.heropos){S.f.heropos.splice(+t.dataset.i,1);save();}iget('ph:'+k).then(a=>{a=a||[];a.splice(+t.dataset.i,1);return iset('ph:'+k,a);}).then(()=>drawThumbs($(`[data-th="${k}"]`)));return;}
@@ -1322,7 +1334,7 @@ addEventListener('hashchange',()=>{try{speechSynthesis.cancel();}catch(e){}sayRe
  async function openPad(el){cur=el;setTimeout(()=>{const f=$('#pad .ok')||$('#pad button');if(f)f.focus();},0);guideOn=!el.classList.contains('written');strokes=[];base=null;eraser=false;lines=+el.dataset.l||1;
   $('#padlab').textContent=el.dataset.lab.replace(/｜/g,'').replace(/《[^》]*》/g,'')||'書こう';
   pad.hidden=false;document.body.style.overflow='hidden';
-  const k=el.dataset.k,gt=GT(k);one=!!gt;$('#nav').hidden=!one;$('#strip').hidden=!one;$('#gd').hidden=!gt;
+  $('#mis').hidden=true;const k=el.dataset.k,gt=GT(k);one=!!gt;$('#nav').hidden=!one;$('#strip').hidden=!one;$('#gd').hidden=!gt;
   const tb=$('#pad .tools').offsetHeight,nb=one?$('#nav').offsetHeight+$('#strip').offsetHeight+16:0;
   const W=innerWidth-32,H=innerHeight-tb-nb-40;const cw=$('#cvw'),pg=$('#pg');
   if(one){G=gridOf(gt);chars=charsOf(G);
@@ -1332,6 +1344,9 @@ addEventListener('hashchange',()=>{try{speechSynthesis.cancel();}catch(e){}sayRe
    // 保存は {g:書いたときの おてほんの文字, cs:文字ごとの線}。おてほんが かわっていたら 同じ字の マスへ うつす（古い形式＝配列は そのまま）
    const saved=await iget('hs:'+k),nw=chars.map(c=>c.ch);
    if(saved&&Array.isArray(saved.g))cs=remap(saved.g,saved.cs||[],nw);else cs=chars.map((_,j)=>Array.isArray(saved)&&Array.isArray(saved[j])?saved[j]:[]);
+   const n0=chars.length,G0=G,hg=HG(k);$('#mis').hidden=!(Array.isArray(saved)&&saved.some(a=>Array.isArray(a)&&a.length)&&(hg!=null?hg!==gt:saved.length!==n0));
+   mis0={n0,G0};
+   if(Array.isArray(saved)&&saved.length>chars.length){let li=chars.length?chars[chars.length-1].i:-1;for(let j=chars.length;j<saved.length;j++){li++;chars.push({i:li,ch:''});cs.push(Array.isArray(saved[j])?saved[j]:[]);}G={...G,rows:Math.max(G.rows,Math.ceil((li+1)/G.C))};}
    ci=Math.max(0,cs.findIndex(a=>!a.length));if(cs.every(a=>a.length))ci=0;
    if(!saved){const v=await iget('hw:'+k);if(v){base=new Image();base.src=v;}}
    buildStrip();}
@@ -1369,9 +1384,10 @@ addEventListener('hashchange',()=>{try{speechSynthesis.cancel();}catch(e){}sayRe
  // おてほんを なおしたら、書いた字を 新しい マス目に ならべなおして 画像を つくりなおす
  async function regrid(k){const s=await iget('hs:'+k),gt=GT(k);if(!gt||!s||!Array.isArray(s.g))return;
   const G2=gridOf(gt),c2=charsOf(G2),nw=c2.map(c=>c.ch);if(nw.join('\n')===s.g.join('\n'))return;
-  const cs2=remap(s.g,s.cs||[],nw),url=compose(G2,c2,cs2);if(!await iset('hs:'+k,url?{g:nw,cs:cs2}:null))return;if(!await iset('hw:'+k,url))return;
+  const cs2=remap(s.g,s.cs||[],nw),url=compose(G2,c2,cs2);if(!await iset('hs:'+k,url?{g:nw,cs:cs2}:null))return;if(!await iset('hw:'+k,url))return;S.f['hg_'+k]=url?gt:null;save();
   const el=$(`.hw[data-k="${k}"]`);if(!el)return;el.classList.toggle('written',!!url);el.querySelector('img')?.remove();el.querySelector('.sls')?.remove();el.querySelector('.ph').hidden=true;
   if(url){el.insertAdjacentHTML('beforeend','<img alt="">');el.querySelector('img').src=url;}}
+ let mis0={n0:0,G0:null};
  function go1(d){ci=Math.min(chars.length-1,Math.max(0,ci+d));redraw();}
  trapKeys(pad,()=>closePad());
  pad.addEventListener('click',async e=>{const sb=e.target.closest('#strip b');if(sb){ci=+sb.dataset.j;redraw();return;}
@@ -1383,11 +1399,13 @@ addEventListener('hashchange',()=>{try{speechSynthesis.cancel();}catch(e){}sayRe
   else if(b.id==='prv'){go1(-1);return;}
   else if(b.id==='nxt'){go1(1);return;}
   else if(b.id==='clr1'){cs[ci]=[];redraw();return;}
+  else if(b.id==='misnew'){chars=chars.slice(0,mis0.n0);G=mis0.G0;cs=chars.map(()=>[]);ci=0;guideOn=true;$('#mis').hidden=true;buildStrip();redraw();return;}
+  else if(b.id==='miskeep'){$('#mis').hidden=true;return;}
   else if(b.id==='undo'){curList().pop();redraw();}
   else if(b.id==='clr'){if(one)cs=chars.map(()=>[]);strokes=[];base=null;redraw();}
   else if(b.id==='cancel'){closePad();return;}
   else if(b.id==='ok'){const k=cur.dataset.k,el=cur;let url;
-   if(one){url=compose(G,chars,cs);if(!await iset('hs:'+k,url?{g:chars.map(c=>c.ch),cs}:null))return;}
+   if(one){url=compose(G,chars,cs);if(!await iset('hs:'+k,url?{g:chars.map(c=>c.ch),cs}:null))return;S.f['hg_'+k]=url?GT(k):null;save();}
    else{const empty=!strokes.length&&!base;url=empty?null:cv.toDataURL('image/png');}
    if(!await iset('hw:'+k,url))return;
    el.classList.toggle('written',!!url);el.querySelector('img')?.remove();el.querySelector('.sls')?.remove();el.querySelector('.ph').hidden=!!url||!!GT(k);if(url){el.insertAdjacentHTML('beforeend','<img alt="">');el.querySelector('img').src=url;}closePad();return;}
