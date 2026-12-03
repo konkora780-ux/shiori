@@ -318,6 +318,10 @@ table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px soli
 .wcnote{color:#6b7280;font-size:15px}.wcl{display:grid;gap:10px}.wcc{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}.wcc.yes{border-color:#9fb7d9;background:#f7faff}.wch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.wcb{font-size:14px;color:#6b7280}.wcc.yes .wcb{color:#3b5bdb;font-weight:700}.wcr{font-size:15px;color:#4d5672;padding:2px 0 2px 1em;text-indent:-1em}.wcr::before{content:'・'}
 .wcr.sub{padding-left:2.2em}.wcr.sub::before{content:'－'}.wcr.hd{font-weight:700;color:#3b4766;text-indent:0;padding-left:0;margin-top:4px}.wcr.hd::before,.wcr.nt::before{content:''}.wcr.nt{text-indent:0;padding-left:0;color:#8a5a00}
 .hw.gm img{object-fit:fill}
+.hw.gm img{opacity:0}.sls{position:absolute;inset:0;pointer-events:none}
+.grid.rb i{position:relative;padding-top:calc(100cqw/var(--c)*.3);background-origin:content-box;background-clip:content-box;box-shadow:inset 0 calc(100cqw/var(--c)*.3) 0 #f6f8fc}
+.grid.rb i::after{content:'';position:absolute;left:0;right:0;top:calc(100cqw/var(--c)*.3);border-top:1px dashed #c9d6ea}
+.grid i[data-r]::before{content:attr(data-r);position:absolute;top:0;left:0;width:calc(100% * var(--n,1));height:calc(100cqw/var(--c)*.3);display:flex;align-items:center;justify-content:center;font:700 calc(100cqw/var(--c)*.19) system-ui,sans-serif;color:#33415c;white-space:nowrap;z-index:2;letter-spacing:.05em}
 </style>
 
 <div id="app"></div>
@@ -373,7 +377,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/03 10:02';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/03 10:08';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -837,7 +841,7 @@ function HW(k,ratio,lines,label,ph,def){
  <div class="hw" role="button" tabindex="0" data-k="${k}" data-def="${esc(def||'')}" data-l="${lines}" data-lab="${esc(label||ph||'')}" style="--l:${lines};aspect-ratio:${ratio};background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(100%/${lines} - 2px),var(--pline) calc(100%/${lines} - 2px),var(--pline) calc(100%/${lines}))"><div class="guide" data-g="${k}">${esc(t)}</div><span class="ph" ${t?'hidden':''}>${R(ph||'タップして 書《か》こう')}</span></div>
  <button class="rdb${k==='sk_kanso'?' big':''}" data-rd="${k}" ${t?'':'hidden'}>${k==='sk_kanso'?R('📄 発表《はっぴょう》の 原稿《げんこう》を 出《だ》す'):'📖 よむ'}</button>
  <button class="kb" data-kb="${k}">${R('おてほんを 入力《にゅうりょく》（先生《せんせい》）')}</button>
- <textarea class="kbt" placeholder="おてほん（先生が入力）" data-t="${k}" rows="${Math.min(lines,3)}" ${t?'':'hidden'}>${esc(t)}</textarea></div>`;
+ <textarea class="kbt" placeholder="おてほん（先生が入力）ふりがなは 協力《きょうりょく》" data-t="${k}" rows="${Math.min(lines,3)}" ${t?'':'hidden'}>${esc(t)}</textarea></div>`;
 }
 function PH(k,label){return `<label class="addph">${IC.cam}${label||'しゃしんを えらぶ'}<input type="file" accept="image/*" multiple data-ph="${k}"></label><div class="thumbs" data-th="${k}"></div>`;}
 function say(){return `<button class="say" data-say>よみあげ</button>`;}
@@ -977,22 +981,30 @@ function editPanel(h){const L=EDIT[h]||[];if(!L.length)return '';
  ${L.map(([k,lab])=>`<label for="ed_${k}">${esc(lab)}</label><textarea id="ed_${k}" data-ed="${k}" rows="${Math.min(14,TXT(k).split('\n').length+1)}">${esc(TXT(k))}</textarea>`).join('')}
  <div class="row"><button data-esave="${h}">ほぞん</button><button class="sub" data-erev="${h}">原稿に もどす</button></div></details>`;}
 /* おてほん → 1文字ずつのマス目（最大8マスで折り返し、改行で次の行へ） */
-function gridOf(t){t=t.replace(/｜/g,'').replace(/《[^》]*》/g,'');const ls=t.replace(/\r/g,'').split('\n').map(l=>[...l.replace(/\s+$/,'')]);
+function gridOf(t){const RX=/｜([^｜《》\n]+)《([^》]*)》|([一-龥々〆ヵヶ]+)《([^》]*)》/g;let any=false;
+ const ls=t.replace(/\r/g,'').split('\n').map(l=>{const a=[];let last=0,m;l=l.replace(/\s+$/,'');RX.lastIndex=0;
+  while((m=RX.exec(l))){[...l.slice(last,m.index)].forEach(ch=>a.push({ch}));const b=[...(m[1]||m[3])],r=m[2]!=null?m[2]:m[4];any=true;b.forEach((ch,j)=>a.push(j?{ch}:{ch,r,n:b.length}));last=RX.lastIndex;}
+  [...l.slice(last).replace(/[｜《》]/g,'')].forEach(ch=>a.push({ch}));return a;});
  const C=Math.min(8,Math.max(1,...ls.map(l=>l.length)));const cells=[];
- for(const l of ls){const n=Math.max(1,Math.ceil(l.length/C));for(let i=0;i<n*C;i++)cells.push(l[i]||'');}
- return {C,rows:cells.length/C,html:cells.map(ch=>`<i>${esc(ch===' '||ch==='　'?'':ch)}</i>`).join('')};}
+ for(const l of ls){const n=Math.max(1,Math.ceil(l.length/C));for(let i=0;i<n*C;i++)cells.push(l[i]||{ch:''});}
+ return {C,rows:cells.length/C,B:any?.3:0,html:cells.map(c=>{const ch=c.ch===' '||c.ch==='　'?'':c.ch;return c.r?`<i data-r="${esc(c.r)}" style="--n:${Math.min(c.n,C)}">${esc(ch)}</i>`:`<i>${esc(ch)}</i>`;}).join('')};}
 const GT=k=>{const el=$(`.hw[data-k="${k}"]`);return (S.f[k]!=null?S.f[k]:(el?el.dataset.def:'')||'').trim();};
 /* マス目の 高さを 幅から 計算して 固定（iPad Safari で aspect-ratio が 効かず ずれるため） */
 function fitH(el){el.style.height='';const w=el.getBoundingClientRect().width;if(w>0)el.style.height=Math.round(w*(+el.dataset.gr))+'px';}
 addEventListener('resize',()=>$$('.hw.gm').forEach(fitH));
 /* 書いた 画像の マス数（1マス160px）が 今の おてほんと ちがうときは、画像に 合わせて マス目を つくりなおす */
 function matchImg(el){const im=el.querySelector('img');if(!im||!im.naturalWidth)return;const nw=im.naturalWidth,nh=im.naturalHeight;if(nw%160||nh%160)return;
- const C=nw/160,r=nh/160;if(Math.abs(r/C-(+el.dataset.gr))<1e-6)return;const g=el.querySelector('.guide');
- el.style.setProperty('--c',C);el.style.aspectRatio=C+'/'+r;el.style.maxWidth=C*130+'px';el.dataset.gr=r/C;g.innerHTML='<i></i>'.repeat(C*r);fitH(el);}
+ const C=nw/160,r=nh/160,B=+el.dataset.gb||0;if(C===+el.style.getPropertyValue('--c')&&r===+el.dataset.rows){slices(el);return;}const g=el.querySelector('.guide');
+ el.style.setProperty('--c',C);el.style.aspectRatio=C+'/'+r;el.style.maxWidth=C*130+'px';el.dataset.gr=r/C;el.dataset.gb=0;el.dataset.rows=r;g.classList.toggle('rb',false);g.innerHTML='<i></i>'.repeat(C*r);fitH(el);slices(el);}
+/* 書いた 画像を 1行ずつ 切って、ふりがな段の 下の マスに 合わせて ならべる */
+function slices(el){el.querySelector('.sls')?.remove();const im=el.querySelector('img');if(!im||!el.classList.contains('gm')||!im.getAttribute('src'))return;
+ const R=+el.dataset.rows||1,B=+el.dataset.gb||0,T=R*(1+B),u=im.getAttribute('src').replace(/"/g,'%22');let h='';
+ for(let r=0;r<R;r++)h+=`<div style="position:absolute;left:0;width:100%;top:${(r*(1+B)+B)/T*100}%;height:${100/T}%;background:url('${u}') no-repeat 0 ${R>1?r/(R-1)*100:0}%/100% ${R*100}%"></div>`;
+ el.insertAdjacentHTML('beforeend',`<div class="sls">${h}</div>`);}
 document.addEventListener('load',e=>{const t=e.target;if(t.tagName==='IMG'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('gm'))matchImg(t.parentNode);},true);
 function applyGuide(el){const k=el.dataset.k,t=GT(k);const g=el.querySelector('.guide');
  if(!el.dataset.r0){el.dataset.r0=el.style.aspectRatio;el.dataset.bg0=el.style.backgroundImage;}
- if(t){const G=gridOf(t);el.style.setProperty('--c',G.C);el.style.aspectRatio=G.C+'/'+G.rows;el.style.maxWidth=G.C*130+'px';el.style.backgroundImage='none';g.className='grid guide';g.style.cssText='';g.innerHTML=G.html;el.classList.add('gm');el.dataset.gr=G.rows/G.C;fitH(el);}
+ if(t){const G=gridOf(t);el.style.setProperty('--c',G.C);el.style.aspectRatio=G.C+'/'+(G.rows*(1+G.B));el.style.maxWidth=G.C*130+'px';el.style.backgroundImage='none';g.className='grid guide'+(G.B?' rb':'');g.style.cssText='';g.innerHTML=G.html;el.classList.add('gm');el.dataset.gr=G.rows*(1+G.B)/G.C;el.dataset.gb=G.B;el.dataset.rows=G.rows;fitH(el);slices(el);}
  else{el.classList.toggle('gm',false);el.style.height='';el.style.aspectRatio=el.dataset.r0;el.style.maxWidth='';el.style.backgroundImage=el.dataset.bg0;g.className='guide';g.innerHTML='';}
  el.querySelector('.ph').hidden=!!t||!!el.querySelector('img');}
 function skyline(){let s='';let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -1303,7 +1315,7 @@ addEventListener('hashchange',()=>{try{speechSynthesis.cancel();}catch(e){}sayRe
   const k=el.dataset.k,gt=GT(k);one=!!gt;$('#nav').hidden=!one;$('#strip').hidden=!one;$('#gd').hidden=!gt;
   const tb=$('#pad .tools').offsetHeight,nb=one?$('#nav').offsetHeight+$('#strip').offsetHeight+16:0;
   const W=innerWidth-32,H=innerHeight-tb-nb-40;const cw=$('#cvw'),pg=$('#pg');
-  if(one){G=gridOf(gt);chars=[];[...G.html.matchAll(/<i>(.*?)<\/i>/g)].forEach((m,i)=>{if(m[1])chars.push({i,ch:m[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")});});
+  if(one){G=gridOf(gt);chars=[];[...G.html.matchAll(/<i[^>]*>(.*?)<\/i>/g)].forEach((m,i)=>{if(m[1])chars.push({i,ch:m[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")});});
    buildStrip();const H2=innerHeight-tb-$('#nav').offsetHeight-$('#strip').offsetHeight-56;const S=Math.max(120,Math.min(W,H2));sizeCanvas(S,S);
    cw.style.backgroundImage='linear-gradient(to right,transparent calc(50% - 1px),#dfe7f3 calc(50% - 1px),#dfe7f3 calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to bottom,transparent calc(50% - 1px),#dfe7f3 calc(50% - 1px),#dfe7f3 calc(50% + 1px),transparent calc(50% + 1px))';
    pg.className='';pg.innerHTML='';
@@ -1360,7 +1372,7 @@ addEventListener('hashchange',()=>{try{speechSynthesis.cancel();}catch(e){}sayRe
    if(one){url=compose();if(!await iset('hs:'+k,url?cs:null))return;}
    else{const empty=!strokes.length&&!base;url=empty?null:cv.toDataURL('image/png');}
    if(!await iset('hw:'+k,url))return;
-   el.classList.toggle('written',!!url);el.querySelector('img')?.remove();el.querySelector('.ph').hidden=!!url||!!GT(k);if(url){el.insertAdjacentHTML('beforeend','<img alt="">');el.querySelector('img').src=url;}closePad();return;}
+   el.classList.toggle('written',!!url);el.querySelector('img')?.remove();el.querySelector('.sls')?.remove();el.querySelector('.ph').hidden=!!url||!!GT(k);if(url){el.insertAdjacentHTML('beforeend','<img alt="">');el.querySelector('img').src=url;}closePad();return;}
   setBtns();});
 
 route();
