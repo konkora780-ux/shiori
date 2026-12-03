@@ -317,6 +317,7 @@ table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px soli
 @media (max-width:640px){.gkd{grid-template-columns:1fr}.bar .tsm .rr{white-space:normal}.bar .tsm{max-width:96px;white-space:normal!important;line-height:1.3}}
 .wcnote{color:#6b7280;font-size:15px}.wcl{display:grid;gap:10px}.wcc{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}.wcc.yes{border-color:#9fb7d9;background:#f7faff}.wch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.wcb{font-size:14px;color:#6b7280}.wcc.yes .wcb{color:#3b5bdb;font-weight:700}.wcr{font-size:15px;color:#4d5672;padding:2px 0 2px 1em;text-indent:-1em}.wcr::before{content:'・'}
 .wcr.sub{padding-left:2.2em}.wcr.sub::before{content:'－'}.wcr.hd{font-weight:700;color:#3b4766;text-indent:0;padding-left:0;margin-top:4px}.wcr.hd::before,.wcr.nt::before{content:''}.wcr.nt{text-indent:0;padding-left:0;color:#8a5a00}
+.hw.gm img{object-fit:fill}
 </style>
 
 <div id="app"></div>
@@ -372,7 +373,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/03 10:00';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/03 10:02';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -981,10 +982,18 @@ function gridOf(t){t=t.replace(/｜/g,'').replace(/《[^》]*》/g,'');const ls=
  for(const l of ls){const n=Math.max(1,Math.ceil(l.length/C));for(let i=0;i<n*C;i++)cells.push(l[i]||'');}
  return {C,rows:cells.length/C,html:cells.map(ch=>`<i>${esc(ch===' '||ch==='　'?'':ch)}</i>`).join('')};}
 const GT=k=>{const el=$(`.hw[data-k="${k}"]`);return (S.f[k]!=null?S.f[k]:(el?el.dataset.def:'')||'').trim();};
+/* マス目の 高さを 幅から 計算して 固定（iPad Safari で aspect-ratio が 効かず ずれるため） */
+function fitH(el){el.style.height='';const w=el.getBoundingClientRect().width;if(w>0)el.style.height=Math.round(w*(+el.dataset.gr))+'px';}
+addEventListener('resize',()=>$$('.hw.gm').forEach(fitH));
+/* 書いた 画像の マス数（1マス160px）が 今の おてほんと ちがうときは、画像に 合わせて マス目を つくりなおす */
+function matchImg(el){const im=el.querySelector('img');if(!im||!im.naturalWidth)return;const nw=im.naturalWidth,nh=im.naturalHeight;if(nw%160||nh%160)return;
+ const C=nw/160,r=nh/160;if(Math.abs(r/C-(+el.dataset.gr))<1e-6)return;const g=el.querySelector('.guide');
+ el.style.setProperty('--c',C);el.style.aspectRatio=C+'/'+r;el.style.maxWidth=C*130+'px';el.dataset.gr=r/C;g.innerHTML='<i></i>'.repeat(C*r);fitH(el);}
+document.addEventListener('load',e=>{const t=e.target;if(t.tagName==='IMG'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('gm'))matchImg(t.parentNode);},true);
 function applyGuide(el){const k=el.dataset.k,t=GT(k);const g=el.querySelector('.guide');
  if(!el.dataset.r0){el.dataset.r0=el.style.aspectRatio;el.dataset.bg0=el.style.backgroundImage;}
- if(t){const G=gridOf(t);el.style.setProperty('--c',G.C);el.style.aspectRatio=G.C+'/'+G.rows;el.style.maxWidth=G.C*130+'px';el.style.backgroundImage='none';g.className='grid guide';g.style.cssText='';g.innerHTML=G.html;}
- else{el.style.aspectRatio=el.dataset.r0;el.style.maxWidth='';el.style.backgroundImage=el.dataset.bg0;g.className='guide';g.innerHTML='';}
+ if(t){const G=gridOf(t);el.style.setProperty('--c',G.C);el.style.aspectRatio=G.C+'/'+G.rows;el.style.maxWidth=G.C*130+'px';el.style.backgroundImage='none';g.className='grid guide';g.style.cssText='';g.innerHTML=G.html;el.classList.add('gm');el.dataset.gr=G.rows/G.C;fitH(el);}
+ else{el.classList.toggle('gm',false);el.style.height='';el.style.aspectRatio=el.dataset.r0;el.style.maxWidth='';el.style.backgroundImage=el.dataset.bg0;g.className='guide';g.innerHTML='';}
  el.querySelector('.ph').hidden=!!t||!!el.querySelector('img');}
 function skyline(){let s='';let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  for(let i=0;i<26;i++){const x=i*48+rnd()*20,h=30+rnd()*60;s+=`<rect x="${x}" y="${220-h}" width="${30+rnd()*18}" height="${h}" fill="#7fa6d8" opacity=".55"/>`;}
