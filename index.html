@@ -377,7 +377,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/03 10:13';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/03 10:30';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -992,6 +992,12 @@ function gridOf(t){const RX=/｜([^｜《》\n]+)《([^》]*)》|([一-龥々〆
   const rr=[...c.r];let a=Math.round(rr.length*k/c.n);a=Math.max(1,Math.min(rr.length-1,a));while(a<rr.length&&/[ぁぃぅぇぉゃゅょっゎァィゥェォャュョッヮー]/.test(rr[a]))a++;
   const nx=cells[i+k];if(nx){nx.r=rr.slice(a).join('');nx.n=c.n-k;}c.r=rr.slice(0,a).join('');c.n=k;}
  return {C,rows:cells.length/C,B:any?.3:0,html:cells.map(c=>{const ch=c.ch===' '||c.ch==='　'?'':c.ch;return c.r?`<i data-r="${esc(c.r)}" style="--n:${Math.min(c.n,C)}">${esc(ch)}</i>`:`<i>${esc(ch)}</i>`;}).join('')};}
+/* おてほんの 文字（マス番号つき）。空白の マスは のぞく */
+function charsOf(G){const a=[];[...G.html.matchAll(/<i[^>]*>(.*?)<\/i>/g)].forEach((m,i)=>{if(m[1])a.push({i,ch:m[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")});});return a;}
+/* おてほんを なおしたとき、書いた字を 同じ文字の マスへ うつす（前から 同じ字を 対応づける）。消えた字の 線は すてる */
+function remap(o,oc,n){const L=[...Array(o.length+1)].map(()=>new Array(n.length+1).fill(0));
+ for(let i=o.length-1;i>=0;i--)for(let j=n.length-1;j>=0;j--)L[i][j]=o[i]===n[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const r=n.map(()=>[]);let i=0,j=0;while(i<o.length&&j<n.length){if(o[i]===n[j]){r[j]=oc[i]||[];i++;j++;}else if(L[i+1][j]>=L[i][j+1])i++;else j++;}return r;}
 const GT=k=>{const el=$(`.hw[data-k="${k}"]`);return (S.f[k]!=null?S.f[k]:(el?el.dataset.def:'')||'').trim();};
 /* マス目の 高さを 幅から 計算して 固定（iPad Safari で aspect-ratio が 効かず ずれるため） */
 function fitH(el){el.style.height='';const w=el.getBoundingClientRect().width;if(w>0)el.style.height=Math.round(w*(+el.dataset.gr))+'px';}
@@ -1290,7 +1296,7 @@ const lpCancel=()=>{if(!lpT)return;clearTimeout(lpT);lpT=null;const t=$('#tmode'
 app.addEventListener('contextmenu',e=>{if(e.target.closest('#tmode'))e.preventDefault();});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('hw'))openPad(e.target);if(e.key==='Enter'&&e.target.dataset.maddin!=null){e.preventDefault();e.target.parentNode.querySelector('button').click();}});
 app.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.t!=null){const k=t.dataset.t;S.f[k]=t.value;save();if(k.startsWith('kz'))kzRefresh();const g=$(`[data-g="${k}"]`);if(g)applyGuide(g.parentNode);const rb=$(`[data-rd="${k}"]`);if(rb)rb.hidden=!GT(k);$$(`[data-t="${k}"]`).forEach(x=>{if(x!==t)x.value=t.value;});}
+ if(t.dataset.t!=null){const k=t.dataset.t;S.f[k]=t.value;save();if(k.startsWith('kz'))kzRefresh();const g=$(`[data-g="${k}"]`);if(g)applyGuide(g.parentNode);clearTimeout(regrid.t);regrid.t=setTimeout(()=>regrid(k),500);const rb=$(`[data-rd="${k}"]`);if(rb)rb.hidden=!GT(k);$$(`[data-t="${k}"]`).forEach(x=>{if(x!==t)x.value=t.value;});}
  if(t.dataset.n){const v=t.inputMode==='numeric'?t.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,''):t.value;if(v!==t.value)t.value=v;S.f[t.dataset.n]=v;save();if(t.dataset.n.startsWith('kz'))kzRefresh();}
 });
 function kzRefresh(){const c=kzCalc();$$('[data-b]').forEach(td=>{const v=c[td.dataset.b];td.textContent=v!=null?yen(v):'';});const s=$('[data-s]'),r=$('[data-r]');if(s){s.textContent=yen(c['s'+day]);r.textContent=yen(c['b'+day]);}}
@@ -1319,13 +1325,15 @@ addEventListener('hashchange',()=>{try{speechSynthesis.cancel();}catch(e){}sayRe
   const k=el.dataset.k,gt=GT(k);one=!!gt;$('#nav').hidden=!one;$('#strip').hidden=!one;$('#gd').hidden=!gt;
   const tb=$('#pad .tools').offsetHeight,nb=one?$('#nav').offsetHeight+$('#strip').offsetHeight+16:0;
   const W=innerWidth-32,H=innerHeight-tb-nb-40;const cw=$('#cvw'),pg=$('#pg');
-  if(one){G=gridOf(gt);chars=[];[...G.html.matchAll(/<i[^>]*>(.*?)<\/i>/g)].forEach((m,i)=>{if(m[1])chars.push({i,ch:m[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")});});
+  if(one){G=gridOf(gt);chars=charsOf(G);
    buildStrip();const H2=innerHeight-tb-$('#nav').offsetHeight-$('#strip').offsetHeight-56;const S=Math.max(120,Math.min(W,H2));sizeCanvas(S,S);
    cw.style.backgroundImage='linear-gradient(to right,transparent calc(50% - 1px),#dfe7f3 calc(50% - 1px),#dfe7f3 calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to bottom,transparent calc(50% - 1px),#dfe7f3 calc(50% - 1px),#dfe7f3 calc(50% + 1px),transparent calc(50% + 1px))';
    pg.className='';pg.innerHTML='';
-   const saved=await iget('hs:'+k);cs=chars.map((_,j)=>Array.isArray(saved)&&Array.isArray(saved[j])?saved[j]:[]);
+   // 保存は {g:書いたときの おてほんの文字, cs:文字ごとの線}。おてほんが かわっていたら 同じ字の マスへ うつす（古い形式＝配列は そのまま）
+   const saved=await iget('hs:'+k),nw=chars.map(c=>c.ch);
+   if(saved&&Array.isArray(saved.g))cs=remap(saved.g,saved.cs||[],nw);else cs=chars.map((_,j)=>Array.isArray(saved)&&Array.isArray(saved[j])?saved[j]:[]);
    ci=Math.max(0,cs.findIndex(a=>!a.length));if(cs.every(a=>a.length))ci=0;
-   if(!Array.isArray(saved)){const v=await iget('hw:'+k);if(v){base=new Image();base.src=v;}}
+   if(!saved){const v=await iget('hw:'+k);if(v){base=new Image();base.src=v;}}
    buildStrip();}
   else{const ratio=el.clientWidth/el.clientHeight;let w=Math.min(W,H*ratio),h=w/ratio;sizeCanvas(w,h);
    cw.style.backgroundImage=el.style.backgroundImage;pg.className='';pg.innerHTML='';
@@ -1354,10 +1362,16 @@ addEventListener('hashchange',()=>{try{speechSynthesis.cancel();}catch(e){}sayRe
  const end=e=>{if(drawing&&e.pointerId===drawing.id){drawing=null;if(one)redraw();}};
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  // 1文字ずつの線を、枠と同じマス目の画像にまとめる
- function compose(){const P=160,cv2=document.createElement('canvas');cv2.width=G.C*P;cv2.height=G.rows*P;const c2=cv2.getContext('2d');
+ function compose(G,chars,cs){const P=160,cv2=document.createElement('canvas');cv2.width=G.C*P;cv2.height=G.rows*P;const c2=cv2.getContext('2d');
   const t=document.createElement('canvas');t.width=t.height=P;const tc=t.getContext('2d');let any=false;
   chars.forEach((c,j)=>{const L=cs[j]||[];if(!L.length)return;any=true;tc.globalCompositeOperation='source-over';tc.clearRect(0,0,P,P);L.forEach(s=>seg(s,tc,P));c2.drawImage(t,(c.i%G.C)*P,Math.floor(c.i/G.C)*P);});
   return any?cv2.toDataURL('image/png'):null;}
+ // おてほんを なおしたら、書いた字を 新しい マス目に ならべなおして 画像を つくりなおす
+ async function regrid(k){const s=await iget('hs:'+k),gt=GT(k);if(!gt||!s||!Array.isArray(s.g))return;
+  const G2=gridOf(gt),c2=charsOf(G2),nw=c2.map(c=>c.ch);if(nw.join('\n')===s.g.join('\n'))return;
+  const cs2=remap(s.g,s.cs||[],nw),url=compose(G2,c2,cs2);if(!await iset('hs:'+k,url?{g:nw,cs:cs2}:null))return;if(!await iset('hw:'+k,url))return;
+  const el=$(`.hw[data-k="${k}"]`);if(!el)return;el.classList.toggle('written',!!url);el.querySelector('img')?.remove();el.querySelector('.sls')?.remove();el.querySelector('.ph').hidden=true;
+  if(url){el.insertAdjacentHTML('beforeend','<img alt="">');el.querySelector('img').src=url;}}
  function go1(d){ci=Math.min(chars.length-1,Math.max(0,ci+d));redraw();}
  trapKeys(pad,()=>closePad());
  pad.addEventListener('click',async e=>{const sb=e.target.closest('#strip b');if(sb){ci=+sb.dataset.j;redraw();return;}
@@ -1373,7 +1387,7 @@ addEventListener('hashchange',()=>{try{speechSynthesis.cancel();}catch(e){}sayRe
   else if(b.id==='clr'){if(one)cs=chars.map(()=>[]);strokes=[];base=null;redraw();}
   else if(b.id==='cancel'){closePad();return;}
   else if(b.id==='ok'){const k=cur.dataset.k,el=cur;let url;
-   if(one){url=compose();if(!await iset('hs:'+k,url?cs:null))return;}
+   if(one){url=compose(G,chars,cs);if(!await iset('hs:'+k,url?{g:chars.map(c=>c.ch),cs}:null))return;}
    else{const empty=!strokes.length&&!base;url=empty?null:cv.toDataURL('image/png');}
    if(!await iset('hw:'+k,url))return;
    el.classList.toggle('written',!!url);el.querySelector('img')?.remove();el.querySelector('.sls')?.remove();el.querySelector('.ph').hidden=!!url||!!GT(k);if(url){el.insertAdjacentHTML('beforeend','<img alt="">');el.querySelector('img').src=url;}closePad();return;}
