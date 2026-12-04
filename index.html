@@ -324,6 +324,7 @@ table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px soli
 .grid i[data-r]::before{content:attr(data-r);position:absolute;top:0;left:0;width:calc(100% * var(--n,1));height:calc(100cqw/var(--c)*.3);display:flex;align-items:center;justify-content:center;font:700 calc(100cqw/var(--c)*.19) system-ui,sans-serif;color:#33415c;white-space:nowrap;z-index:2;letter-spacing:.05em}
 .hwclr{border:0;background:none;color:#c0392b;font-size:15px;text-decoration:underline;padding:4px 8px}.hwclr.arm{background:#c0392b;color:#fff;border-radius:8px;text-decoration:none}body:not(.tmode) .hwclr{display:none!important}
 #mis{background:#fff4d6;border-radius:10px;padding:6px 10px;gap:10px;flex-wrap:wrap}
+.cpy{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.cpy>div{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}.cpy p{font-size:15px;margin:4px 0 8px}@media(max-width:640px){.cpy{grid-template-columns:1fr}}
 </style>
 
 <div id="app"></div>
@@ -380,7 +381,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/04 09:55';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/04 09:58';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -872,13 +873,15 @@ V.home=()=>`<div class="hero" id="hero">${skyline()}<div class="heroph" id="hero
  <h3 class="exh">しおり外（職員用）</h3><div class="menu exm">${EXTRA.map(p=>`<button class="tile wide" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b><small>${R(p[4]||'')}</small></button>`).join('')}</div>
  <div class="foot">${R('書《か》いたことは この iPad に のこります。')}<br>しおりの内容：${esc(VERSION)}${S.content&&Object.keys(S.content).length?'（この iPad で 先生が 編集ずみ）':''}<br>
  ${S.t?`<details class="edit" open><summary>先生用：トップの 写真</summary><p>行き先の写真などを えらぶと、トップの上に じゅんばんに 大きく出ます（この iPad の中だけに 保存。ネットには 出ません）。けすと 元の イラストに もどります。</p>${PH('top','トップに出す 写真を えらぶ')}</details>
- <details class="edit" open><summary>先生用：ほかの iPad に 内容を うつす</summary><p>しおりの内容（各ページで編集したもの）を、ほかの iPad に同じようにうつせます。おてほん・生徒の手書きはうつりません。</p>
+ <details class="edit" open><summary>先生用：しおりを まるごと コピー（ファイルに 書き出す・もどす）</summary><p>この iPad の しおりの 中身を 1つの ファイルに します。ほかの iPad で「ファイルから もどす」を 押すと、同じ しおりが できます。</p>
+ <div class="cpy"><div><b>A　まるごと コピー</b><p>文字・おてほん・写真・名前・生徒の 手書き・チェック を ぜんぶ。バックアップや、同じ 生徒の iPad の 入れかえに。旅行の前と 毎日の夜に 書き出すと 安心です。</p><button id="bkout" class="sub">まるごと 書き出す</button></div>
+ <div><b>B　ほかの 生徒用に コピー</b><p>先生が 入れた 内容（ページの 文・おてほん・写真・名前）だけ。生徒の 手書き・チェック・きもち・こづかい帳の 記録は 入れません。</p><button id="bkoutt" class="sub">生徒用の ひながたを 書き出す</button></div></div>
+ <div class="row"><label class="sub bkin">ファイルから もどす（読みこむ）<input type="file" id="bkin" accept=".json,application/json"></label></div><p id="bkmsg"></p></details>
+ <details class="edit"><summary>先生用：ほかの iPad に 内容を うつす</summary><p>しおりの内容（各ページで編集したもの）を、ほかの iPad に同じようにうつせます。おてほん・生徒の手書きはうつりません。</p>
  <label for="exp">① この iPad の内容（全部えらんでコピーします）</label><textarea id="exp" rows="3" readonly>${esc(JSON.stringify(S.content||{}))}</textarea>
  <div class="row"><button id="copy" class="sub">コピーする</button></div>
  <label for="imp">② ほかの iPad では、ここに貼りつけて「読みこむ」</label><textarea id="imp" rows="3"></textarea>
  <div class="row"><button id="doimp">読みこむ</button><span id="impmsg"></span></div></details>
- <details class="edit"><summary>先生用：記録の バックアップ（書き出し・もどす）</summary><p>この iPad の 記録（文字・手書き・写真・チェック）を 1つのファイルに 保存します。iPad が こわれたときや、ほかの iPad に 記録を うつすときに 使います。旅行の前と、毎日の夜に 書き出しておくと 安心です。</p>
- <div class="row"><button id="bkout" class="sub">記録を ファイルに 書き出す</button> <label class="sub bkin">ファイルから もどす<input type="file" id="bkin" accept=".json,application/json"></label></div><p id="bkmsg"></p></details>
  <div class="pdf"><button id="mkpdf">しおり一式を PDF にする（印刷用）</button><span id="pdfmsg"></span></div>
  <button class="reset" id="reset">ぜんぶ けす（はじめから）</button>`:`<button class="reset" id="tmode" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation">${R('先生《せんせい》モード（長《なが》おし）')}</button>`}</div></div>`;
 V.hyoushi=()=>`<div class="sec"><h3>${R(HY[0]||'')}</h3>
@@ -1177,9 +1180,13 @@ function trapKeys(box,onEsc){box.addEventListener('keydown',e=>{if(e.key==='Esca
  const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}else if(!box.contains(document.activeElement)){e.preventDefault();a.focus();}});}
 /* ---------- 記録のバックアップ ---------- */
 async function iall(){const d=await db();if(!d)return {...mem};return new Promise(res=>{const o={};try{const q=d.transaction('img').objectStore('img').openCursor();q.onsuccess=()=>{const c=q.result;if(c){o[c.key]=c.value;c.continue();}else res(o);};q.onerror=()=>res(o);}catch(e){res(o);}});}
-async function backupOut(msg){msg.textContent='じゅんび中…';try{
- const data=JSON.stringify({app:'shiori2026osaka',v:1,date:new Date().toISOString(),S,img:await iall()});
- const d=new Date(),pad=n=>String(n).padStart(2,'0');const name=`shiori_kiroku_${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+async function backupOut(msg,tmpl){msg.textContent='じゅんび中…';try{
+ let S2=S,img=await iall();
+ // ひながた：生徒の 手書き（hw:／hs:）・チェック・書いたときの 記録（hg_）・きもち などは 入れない
+ if(tmpl){S2=JSON.parse(JSON.stringify(S));S2.c={};for(const k of Object.keys(S2.f||{}))if(/^(hg_|_day$|feel|kz)/.test(k))delete S2.f[k];
+  img=Object.fromEntries(Object.entries(img).filter(([k])=>!/^(hw|hs):/.test(k)));}
+ const data=JSON.stringify({app:'shiori2026osaka',v:1,date:new Date().toISOString(),tmpl:!!tmpl,S:S2,img});
+ const d=new Date(),pad=n=>String(n).padStart(2,'0');const name=`shiori_${tmpl?'hinagata':'marugoto'}_${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
  const blob=new Blob([data],{type:'application/json'});const dl=window.claude?.use?await window.claude.use('downloads').catch(()=>null):null;
  if(dl){await dl.save({filename:name,data:blob});}
  else{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});}
@@ -1188,6 +1195,7 @@ async function backupOut(msg){msg.textContent='じゅんび中…';try{
  catch(e){msg.textContent=e&&(e.name==='AbortError'||e.code==='declined')?'書き出しを やめました。':'書き出せませんでした。もう一度 ためしてください。';}}
 async function backupIn(file,msg){try{const o=JSON.parse(await file.text());if(!o||o.app!=='shiori2026osaka'||!o.S)throw 0;
  if(!confirm('このファイルの 記録で、いまの iPad の 記録を 上書きします。よろしいですか？'))return;
+ if(o.tmpl){const cur=await iall();for(const k of Object.keys(cur))if(/^(hw|hs):/.test(k))await iset(k,null);}
  S=o.S;S.t=true;localStorage.setItem(KEY,JSON.stringify(S));let ng=0;for(const [k,v] of Object.entries(o.img||{}))if(!await iset(k,v))ng++;
  route();const m2=$('#bkmsg');if(m2){m2.textContent=ng?'一部 もどせませんでした（容量が たりない可能性）。':'もどしました。';m2.closest('details').open=true;}}
  catch(e){msg.textContent='このファイルは 読みこめませんでした（しおりの 記録ファイルを えらんでください）。';}}
@@ -1313,6 +1321,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
  if(t.dataset.madd!=null){const inp=t.parentNode.querySelector('input');const v=inp.value.trim();if(!v){inp.focus();return;}mochiEdit('add',+t.dataset.madd,v);return;}
  if(t.id==='showgo'){openShow();return;}
  if(t.id==='bkout'){backupOut($('#bkmsg'));return;}
+ if(t.id==='bkoutt'){backupOut($('#bkmsg'),true);return;}
  if(t.id==='reset'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど おすと ぜんぶ きえます';clearTimeout(t._tm);t._tm=setTimeout(()=>{t.classList.remove('arm');t.textContent='ぜんぶ けす（はじめから）';},5000);return;}
   if(!confirm('この iPad の 記録（文字・手書き・写真）を ぜんぶ けします。もとに もどせません。\n（先に「記録を ファイルに 書き出す」で バックアップすることを おすすめします）\n\n本当に けしますか？')){t.classList.remove('arm');t.textContent='ぜんぶ けす（はじめから）';return;}
   S={f:{},c:{},content:{},t:true};save();{const old=dbp;dbp=null;Promise.resolve(old).then(d=>{try{d&&d.close();}catch(e){}try{indexedDB.deleteDatabase('shiori-img');}catch(e){}});}for(const k in mem)delete mem[k];day=1;route();}
