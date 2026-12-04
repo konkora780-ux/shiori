@@ -381,7 +381,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/04 09:58';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/04 10:00';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -532,8 +532,9 @@ usjme:`10:00 入園《にゅうえん》
 ② 黄色《きいろ》い車《くるま》で 写真《しゃしん》撮影《さつえい》
 サンフランシスコ・エリアへ 移動《いどう》
 ③ でこぼこの壁《かべ》・コカコーラの前《まえ》で 写真《しゃしん》撮影《さつえい》
-11:30 アミティ・ビレッジへ 移動《いどう》
-④ ジョーズの前《まえ》で 写真《しゃしん》撮影《さつえい》・散策《さんさく》
+11:30 みんなと わかれて 別行動《べつこうどう》（アミティ・ビレッジへ 移動《いどう》）
+④ ジョーズの前《まえ》で 写真《しゃしん》撮影《さつえい》
+トイレ（アミティ・ランディング・レストランの 横《よこ》）　［トイレ・ベッド］
 12:00 ⑤ マリオの エリア（スーパー・ニンテンドー・ワールド）に 入場《にゅうじょう》
 ⑥ マリオカートの ゲストサポートパスを 登録《とうろく》
 12:30 ⑦ まっている あいだに 昼食《ちゅうしょく》（キノピオ・カフェ）　メニュー：スーパースター・アニバーサリープレート マッシュルームラザニア＆フライドチキン
@@ -923,12 +924,13 @@ async function fillBig(){for(const el of $$('[data-bigph]')){const a=(await iget
 const umeRows=()=>tmRows(lns(TXT('usjme')));
 const umeKey=r=>'ue_'+(r[0]+r[1]).replace(/《[^》]*》|[\s"'<>&]/g,'');
 function umeSave(rows){S.content=S.content||{};S.content.usjme=rows.map(r=>(r[0]?r[0]+' ':'')+r[1]).join('\n')||' ';save();}
+const WCM=h=>h.replace(/\s*［トイレ・ベッド］/g,'<span class="wc">'+WCI+BEDI+'</span>').replace(/\s*［トイレ］/g,'<span class="wc">'+WCI+'</span>');
 V.usjme=()=>{const rows=umeRows();const n=rows.filter(r=>S.c[umeKey(r)]).length;
  return `<div class="sec umine"><h3>${R('わたしの USJ')}　${R('3日目《にちめ》')} <span class="scount">${n} / ${rows.length}</span></h3><p>${R('できたら ☑ を 入《い》れよう！')}</p>
  ${S.t?`<p class="mmnote">先生モード：時刻（なくてもよい）と 内容を 打ちかえると すぐ 保存されます。＋ で 下に 1行 たす、× で けす。ふりがなは 漢字《よみ》。</p>
  <div class="umed">${rows.map((r,i)=>`<div class="umr"><input class="umt" data-umt="${i}" value="${esc(r[0])}" placeholder="時刻" aria-label="時刻" inputmode="numeric"><input class="umx" data-umx="${i}" value="${esc(r[1])}" aria-label="内容"><button class="umb" data-umadd="${i}" aria-label="下に 1行 たす">＋</button><button class="umb umdel" data-umdel="${i}" aria-label="けす">×</button></div>`).join('')}
  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button class="umb umwide" data-umadd="${rows.length-1}">＋ さいごに 1行 たす</button><button class="umb umwide" data-umreset>はじめの 回り方に もどす</button></div></div>`
- :`<div class="mm umchk">${rows.map(r=>{const k=umeKey(r);return `<button class="chk" data-c="${esc(k)}" aria-pressed="${!!S.c[k]}"><span class="box">${S.c[k]?'✓':''}</span><span>${r[0]?`<b class="umtm">${r[0]}</b>`:''}${R(r[1])}</span></button>`;}).join('')}</div>`}</div>
+ :`<div class="mm umchk">${rows.map(r=>{const k=umeKey(r);return `<button class="chk" data-c="${esc(k)}" aria-pressed="${!!S.c[k]}"><span class="box">${S.c[k]?'✓':''}</span><span>${r[0]?`<b class="umtm">${r[0]}</b>`:''}${WCM(R(r[1]))}</span></button>`;}).join('')}</div>`}</div>
  ${umMis()}
  <div class="sec">${HW('memo_usjme',2.4,3,'メモ')}</div>`;};
 // ミッション：USJの ミッション＋ USJで 買う お土産を 1つずつ
