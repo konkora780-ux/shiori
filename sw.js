@@ -9,6 +9,8 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  // 検温表アプリ（kenon/）は別のアプリなので、しおりは手を出さない
+  if (new URL(e.request.url).pathname.indexOf('/kenon/') >= 0) return;
   // 画面（index.html）：ネットがあれば最新を取り、なければ保存した版を使う
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request, {cache: 'no-store'}).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('index.html', c)); } return r; })
