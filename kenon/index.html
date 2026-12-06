@@ -84,17 +84,24 @@ textarea{width:100%;font-size:13px;height:90px}
   body{background:#fff;font-size:12px}
   main{padding:0;max-width:none}
   td.hot{color:#000;text-decoration:underline}
-  /* ふつうはA4横の大きさ（iPadの余白や日付・URLの分も考えて小さめに） */
-  #sheetwrap{position:relative;width:258mm;height:176mm;overflow:hidden;margin:0 auto}
-  #sheet{position:absolute;top:0;left:0;width:258mm;height:176mm;display:flex;flex-direction:column}
-  #sheet .ptitle{font-size:16pt;margin:0 0 3mm}
-  #sheet table{flex:1;font-size:10.5pt;height:100%}
-  th,td{padding:3px 4px}
+  /* A4横に余裕をもって収まる大きさ（iPadは紙のふちに日付・URLが入るので小さめ）。高さは人数に合わせて自動で決める */
+  #sheetwrap{position:relative;width:250mm;height:150mm;overflow:hidden;margin:0 auto;page-break-inside:avoid;break-inside:avoid}
+  #sheet{position:absolute;top:0;left:0;width:250mm;height:150mm}
+  #sheet .ptitle{font-size:14pt;height:9mm;line-height:9mm;margin:0}
+  #sheet table{table-layout:fixed;width:250mm;font-size:9pt}
+  #sheet col.c1{width:30mm} #sheet col.c2{width:16mm}
+  #sheet th{height:6mm;padding:0 2px;line-height:1.15;font-size:8.5pt}
+  #sheet td{padding:0 2px;line-height:1.15;overflow:hidden}
+  #sheet tbody tr:nth-child(odd) td{height:calc(var(--rh) * .4)}
+  #sheet tbody tr:nth-child(even) td{height:calc(var(--rh) * .6);font-size:8pt}
+  #sheet td.sy span{padding:0 2px;margin:0}
+  #sheet td.sy span.mk{border-width:1.5px}
+  #sheet .mm{font-size:7.5pt}
 }
 /* 縦向きで印刷：表を90度回して入れる（紙を横にすればA4横の表） */
 @media print and (orientation: portrait){
-  #sheetwrap{width:178mm;height:258mm}
-  #sheet{transform-origin:0 0;transform:translateX(177mm) rotate(90deg)}
+  #sheetwrap{width:152mm;height:252mm}
+  #sheet{transform-origin:0 0;transform:translateX(151mm) rotate(90deg)}
 }
 </style>
 </head>
@@ -116,7 +123,7 @@ textarea{width:100%;font-size:13px;height:90px}
     <div class="padhint">「365」と押すと 36.5℃ になります</div>
   </div>
 </div>
-<div id="ver">更新 2026/12/07 08:01</div>
+<div id="ver">更新 2026/12/07 08:03</div>
 
 <script>
 // ===== 旅行の日程（ここを直せば日付が変わります） =====
@@ -204,8 +211,8 @@ function renderList(){
   let h = `<div class="bar noprint">
     <button class="btn pri" onclick="window.print()">🖨 印刷・PDF（A4横）</button>
     <button class="btn" id="csv">📄 Excel用ファイル（CSV）</button></div>
-    <div id="sheetwrap"><div id="sheet"><div class="ptitle">検温・体調チェック表　修学旅行</div>
-    <table><thead><tr><th rowspan="2">名前</th><th rowspan="2">平熱</th><th colspan="${DAYS.length}">体温・症状</th></tr>
+    <div id="sheetwrap"><div id="sheet" style="--rh:${Math.min(16, 126/Math.max(1,S.students.length)).toFixed(2)}mm"><div class="ptitle">検温・体調チェック表　修学旅行</div>
+    <table><colgroup><col class="c1"><col class="c2">${DAYS.map(()=>'<col>').join('')}</colgroup><thead><tr><th rowspan="2">名前</th><th rowspan="2">平熱</th><th colspan="${DAYS.length}">体温・症状</th></tr>
     <tr>${DAYS.map(d=>`<th>${d.label}（${d.wd}）朝<br>（${showTime((S.days[d.k]||{}).time ?? d.time)}）</th>`).join('')}</tr></thead><tbody>`;
   if(!S.students.length) h += `<tr><td colspan="${2+DAYS.length}">名前が入っていません</td></tr>`;
   S.students.forEach(st=>{
