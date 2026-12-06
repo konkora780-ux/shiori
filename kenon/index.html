@@ -34,6 +34,9 @@ main{padding:12px;max-width:900px;margin:0 auto}
 .card .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .name{font-size:22px;font-weight:bold;min-width:120px}
 .hei{color:var(--g);font-size:15px}
+.at{margin-left:auto;font-size:13px;color:var(--g)}
+.at+.temp{margin-left:0}
+td .tat{font-size:.8em;color:#555;font-weight:normal}
 .temp{margin-left:auto;min-width:150px;font-size:30px;font-weight:bold;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;text-align:center}
 .temp.empty{color:#aaa;font-size:20px;font-weight:normal}
 .temp.hot{color:#fff;background:var(--red);border-color:var(--red)}
@@ -127,7 +130,7 @@ textarea{width:100%;font-size:13px;height:90px}
     <div class="padhint">「365」と押すと 36.5℃ になります</div>
   </div>
 </div>
-<div id="ver">更新 2026/12/07 08:06</div>
+<div id="ver">更新 2026/12/07 08:09</div>
 
 <script>
 // ===== 旅行の日程（ここを直せば日付が変わります） =====
@@ -165,6 +168,8 @@ function isHot(st, t){
   if(v >= FEVER) return true;
   const h = parseFloat(st.h); return !isNaN(h) && v >= h + 1.0;
 }
+// 記入した時刻（入れなおしたら上書き）。何も入っていなければ消す
+function stamp(r){ if(!r.t && !r.s.length && !r.m){ delete r.at; return; } const d=new Date(); r.at=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
 function uid(){ return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
 // ===== 画面 =====
@@ -185,15 +190,14 @@ function renderDay(){
     return;
   }
   const dd = dayData(day); const D = DAYS.find(x=>x.k===day);
-  let h = `<div class="timebar noprint"><b>${D.label}（${D.wd}）朝</b> 時刻
-    <input type="time" id="tm" value="${esc(toHM(dd.time))}">
-    <button class="btn" id="now">いまの時刻</button></div>`;
+  let h = `<div class="timebar noprint"><b>${D.label}（${D.wd}）朝</b><span class="small">記入した時刻は一人ずつ自動で記録されます</span></div>`;
   S.students.forEach(st=>{
     const r = rec(day, st.id); const hot = isHot(st, r.t);
     h += `<div class="card ${hot?'fever':''}">
       <div class="top">
         <div class="name">${esc(st.n)||'（名前なし）'}</div>
         <div class="hei">平熱 ${st.h? esc(st.h)+'℃':'—'}</div>
+        ${r.at?`<div class="at">${esc(r.at)} 記入</div>`:''}
         <button class="temp ${r.t?'':'empty'} ${hot?'hot':''}" data-temp="${st.id}">${r.t? esc(r.t)+'℃':'体温をいれる'}</button>
       </div>
       <div class="syms">${SYMS.map(s=>`<button class="sym ${r.s.includes(s)?'on':''} ${s==='なし'?'nashi':''}" data-sym="${st.id}|${s}">${s}</button>`).join('')}</div>
@@ -204,8 +208,6 @@ function renderDay(){
   const n = S.students.filter(st=>dd.rec[st.id] && dd.rec[st.id].t && dd.rec[st.id].s.length).length;
   h += `<div class="done">${n===S.students.length?'✓ 全員の記録がそろいました':'記録ずみ '+n+' / '+S.students.length+' 人（体温と体調の両方で1人）'}</div>`;
   m.innerHTML = h;
-  document.getElementById('tm').onchange = e=>{ dd.time = e.target.value; save(); };
-  document.getElementById('now').onclick = ()=>{ const d=new Date(); dd.time = d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); save(); render(); };
 }
 function toHM(t){ if(!t) return ''; const p=t.split(':'); return p[0].padStart(2,'0')+':'+(p[1]||'00').padStart(2,'0'); }
 function showTime(t){ if(!t) return '　：　'; const p=t.split(':'); return parseInt(p[0],10)+'：'+(p[1]||'00'); }
@@ -217,11 +219,11 @@ function renderList(){
     <button class="btn" id="csv">📄 Excel用ファイル（CSV）</button></div>
     <div id="sheetwrap"><div id="sheet" style="--rh:${Math.min(16, 126/Math.max(1,S.students.length)).toFixed(2)}mm"><div class="ptitle">検温・体調チェック表　修学旅行</div>
     <table><colgroup><col class="c1"><col class="c2">${DAYS.map(()=>'<col>').join('')}</colgroup><thead><tr><th rowspan="2">名前</th><th rowspan="2">平熱</th><th colspan="${DAYS.length}">体温・症状</th></tr>
-    <tr>${DAYS.map(d=>`<th>${d.label}（${d.wd}）朝<br>（${showTime((S.days[d.k]||{}).time ?? d.time)}）</th>`).join('')}</tr></thead><tbody>`;
+    <tr>${DAYS.map(d=>`<th>${d.label}（${d.wd}）朝</th>`).join('')}</tr></thead><tbody>`;
   if(!S.students.length) h += `<tr><td colspan="${2+DAYS.length}">名前が入っていません</td></tr>`;
   S.students.forEach(st=>{
     h += `<tr><td rowspan="2">${esc(st.n)}</td><td rowspan="2">${st.h?esc(st.h)+'℃':''}</td>`;
-    h += DAYS.map(d=>{ const r=(S.days[d.k]||{rec:{}}).rec[st.id]; return `<td class="${r&&isHot(st,r.t)?'hot':''}">${r&&r.t? esc(r.t)+' ℃':'　　　℃'}</td>`; }).join('') + '</tr><tr>';
+    h += DAYS.map(d=>{ const r=(S.days[d.k]||{rec:{}}).rec[st.id]; return `<td class="${r&&isHot(st,r.t)?'hot':''}">${r&&r.t? esc(r.t)+' ℃':'　　　℃'}${r&&r.at?` <span class="tat">(${esc(r.at)}記入)</span>`:''}</td>`; }).join('') + '</tr><tr>';
     h += DAYS.map(d=>{ const r=(S.days[d.k]||{rec:{}}).rec[st.id]||{s:[],m:''};
       return `<td class="sy">${SYMS.map(x=>`<span class="${r.s.includes(x)?'mk':''}">${x}</span>`).join(' ')}${r.m?'<br><span class="mm">（'+esc(r.m)+'）</span>':''}</td>`; }).join('') + '</tr>';
   });
@@ -233,11 +235,11 @@ function renderList(){
 function exportCSV(){
   const q = v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const head = ['名前','平熱'];
-  DAYS.forEach(d=>head.push(d.label+' 時刻', d.label+' 体温', d.label+' 症状', d.label+' メモ'));
+  DAYS.forEach(d=>head.push(d.label+' 記入時刻', d.label+' 体温', d.label+' 症状', d.label+' メモ'));
   const rows = [head];
   S.students.forEach(st=>{
     const row=[st.n, st.h];
-    DAYS.forEach(d=>{ const dd=S.days[d.k]; const r=dd&&dd.rec[st.id]; row.push(dd?dd.time:d.time, r?r.t:'', r?r.s.join('・'):'', r?r.m:''); });
+    DAYS.forEach(d=>{ const dd=S.days[d.k]; const r=dd&&dd.rec[st.id]; row.push(r&&r.at||'', r?r.t:'', r?r.s.join('・'):'', r?r.m:''); });
     rows.push(row);
   });
   const text = '﻿' + rows.map(r=>r.map(q).join(',')).join('\r\n');
@@ -307,14 +309,14 @@ document.getElementById('keys').innerHTML = ['7','8','9','4','5','6','1','2','3'
 document.getElementById('keys').onclick = e=>{
   const k = e.target.dataset.k; if(!k) return;
   if(k==='⌫') padVal=padVal.slice(0,-1);
-  else if(k==='clear'){ rec(day,padId).t=''; save(); closePad(); return; }
+  else if(k==='clear'){ const r=rec(day,padId); r.t=''; stamp(r); save(); closePad(); return; }
   else if(k==='ok'){
     const t = normT(padVal); if(!t){ closePad(); return; }
     const v=parseFloat(t); if(v<34||v>42){ alert(t+'℃ は体温としておかしいようです。入れなおしてください。'); padVal=''; updDisp(); return; }
     const r=rec(day,padId); r.t=t;
     const st=S.students.find(s=>s.id===padId);
     if(isHot(st,t)){ r.s=r.s.filter(x=>x!=='なし'); if(!r.s.includes('発熱')) r.s.push('発熱'); }
-    save(); closePad(); return;
+    stamp(r); save(); closePad(); return;
   }
   else if(padVal.length<4) padVal+=k;
   updDisp();
@@ -349,11 +351,11 @@ document.getElementById('main').addEventListener('click', e=>{
     else if(sym==='なし'){ r.s=['なし']; }
     else { r.s=r.s.filter(x=>x!=='なし'); r.s.push(sym); }
     r.s.sort((a,b)=>SYMS.indexOf(a)-SYMS.indexOf(b));
-    save(); render();
+    stamp(r); save(); render();
     if(sym==='その他' && r.s.includes('その他')){ const mm=document.querySelector(`[data-memo="${id}"]`); if(mm) mm.focus(); }
   }
 });
-document.getElementById('main').addEventListener('input', e=>{ const id=e.target.dataset.memo; if(id){ rec(day,id).m=e.target.value; save(); } });
+document.getElementById('main').addEventListener('input', e=>{ const id=e.target.dataset.memo; if(id){ const r=rec(day,id); r.m=e.target.value; stamp(r); save(); const a=e.target.closest('.card').querySelector('.at'); if(a) a.textContent=r.at+' 記入'; } });
 
 render();
 
