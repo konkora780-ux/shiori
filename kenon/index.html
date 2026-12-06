@@ -76,12 +76,15 @@ textarea{width:100%;font-size:13px;height:90px}
 .keys .ok{grid-column:span 3;background:var(--blue);color:#fff;font-size:24px}
 .padhint{font-size:13px;color:var(--g);text-align:center;margin-top:8px}
 #ver{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:12px;color:#999;background:rgba(246,244,241,.85);padding:1px 4px;border-radius:4px}
-@page{size:A4 landscape;margin:10mm}
+/* iPadのSafariは用紙の向きの指定が効かないため、A4縦の紙に表を90度回して入れる（紙を横にすればA4横の表） */
+@page{size:A4 portrait;margin:8mm}
 @media print{
-  .ptitle{font-size:18pt}
-  table{font-size:11pt}
-  th,td{padding:6px 4px}
-  tr{break-inside:avoid}
+  html,body{width:194mm;height:281mm;overflow:hidden;margin:0;padding:0}
+  #sheetwrap{position:relative;width:192mm;height:278mm;overflow:hidden}
+  #sheet{position:absolute;top:0;left:0;width:276mm;height:190mm;transform-origin:0 0;transform:translateX(190mm) rotate(90deg);display:flex;flex-direction:column}
+  #sheet .ptitle{font-size:16pt;margin:0 0 3mm}
+  #sheet table{flex:1;font-size:10.5pt;height:100%}
+  th,td{padding:3px 4px}
   header,.noprint,#ver,#pad{display:none!important}
   body{background:#fff;font-size:12px}
   main{padding:0;max-width:none}
@@ -107,7 +110,7 @@ textarea{width:100%;font-size:13px;height:90px}
     <div class="padhint">「365」と押すと 36.5℃ になります</div>
   </div>
 </div>
-<div id="ver">更新 2026/12/07 07:58</div>
+<div id="ver">更新 2026/12/07 08:00</div>
 
 <script>
 // ===== 旅行の日程（ここを直せば日付が変わります） =====
@@ -195,7 +198,7 @@ function renderList(){
   let h = `<div class="bar noprint">
     <button class="btn pri" onclick="window.print()">🖨 印刷・PDF（A4横）</button>
     <button class="btn" id="csv">📄 Excel用ファイル（CSV）</button></div>
-    <div class="ptitle">検温・体調チェック表　修学旅行</div>
+    <div id="sheetwrap"><div id="sheet"><div class="ptitle">検温・体調チェック表　修学旅行</div>
     <table><thead><tr><th rowspan="2">名前</th><th rowspan="2">平熱</th><th colspan="${DAYS.length}">体温・症状</th></tr>
     <tr>${DAYS.map(d=>`<th>${d.label}（${d.wd}）朝<br>（${showTime((S.days[d.k]||{}).time ?? d.time)}）</th>`).join('')}</tr></thead><tbody>`;
   if(!S.students.length) h += `<tr><td colspan="${2+DAYS.length}">名前が入っていません</td></tr>`;
@@ -205,7 +208,7 @@ function renderList(){
     h += DAYS.map(d=>{ const r=(S.days[d.k]||{rec:{}}).rec[st.id]||{s:[],m:''};
       return `<td class="sy">${SYMS.map(x=>`<span class="${r.s.includes(x)?'mk':''}">${x}</span>`).join(' ')}${r.m?'<br><span class="mm">（'+esc(r.m)+'）</span>':''}</td>`; }).join('') + '</tr>';
   });
-  h += `</tbody></table><p class="small noprint">赤い数字は熱がある記録です。印刷ボタンから「PDFとして保存」もできます。</p>`;
+  h += `</tbody></table></div></div><p class="small noprint">赤い数字は熱がある記録です。印刷ボタンから「PDFとして保存」もできます。</p>`;
   m.innerHTML = h;
   document.getElementById('csv').onclick = exportCSV;
 }
