@@ -75,6 +75,10 @@ textarea{width:100%;font-size:13px;height:90px}
 .keys button{font-size:30px;padding:14px 0;border-radius:12px;border:1px solid var(--line);background:#f7f7f7}
 .keys .ok{grid-column:span 3;background:var(--blue);color:#fff;font-size:24px}
 .padhint{font-size:13px;color:var(--g);text-align:center;margin-top:8px}
+#bSet{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#bSetFill{position:absolute;left:0;top:0;bottom:0;width:0;background:#9fc3f5}
+#toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 18px;border-radius:10px;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+#toast.show{opacity:1}
 #ver{position:fixed;right:8px;bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:12px;color:#999;background:rgba(246,244,241,.85);padding:1px 4px;border-radius:4px}
 /* iPadのSafariは用紙の向きの指定が効かないため、A4縦の紙に表を90度回して入れる（紙を横にすればA4横の表） */
 @page{margin:8mm}
@@ -109,7 +113,7 @@ textarea{width:100%;font-size:13px;height:90px}
 <header class="noprint">
   <h1>🌡️ 検温・体調チェック表 <span class="sp"></span>
     <button class="btn" id="bList">一覧</button>
-    <button class="btn" id="bSet">設定</button>
+    <button class="btn" id="bSet"><span id="bSetFill"></span><span style="position:relative">🔒 設定</span></button>
   </h1>
   <div class="tabs" id="tabs"></div>
 </header>
@@ -123,7 +127,7 @@ textarea{width:100%;font-size:13px;height:90px}
     <div class="padhint">「365」と押すと 36.5℃ になります</div>
   </div>
 </div>
-<div id="ver">更新 2026/12/07 08:03</div>
+<div id="ver">更新 2026/12/07 08:06</div>
 
 <script>
 // ===== 旅行の日程（ここを直せば日付が変わります） =====
@@ -320,7 +324,22 @@ function closePad(){ document.getElementById('pad').classList.remove('show'); pa
 
 // ===== 画面のボタン =====
 document.getElementById('bList').onclick = ()=>go(view==='list'?'day':'list');
-document.getElementById('bSet').onclick = ()=>go(view==='set'?'day':'set');
+// 設定はロック：2秒長押しで開く（生徒がさわって名前や記録を消さないように）
+(function(){
+  const b=document.getElementById('bSet'), f=document.getElementById('bSetFill'); let tm=null, opened=0;
+  const stop=()=>{ clearTimeout(tm); tm=null; f.style.transition='none'; f.style.width='0'; };
+  b.addEventListener('pointerdown',e=>{
+    if(view==='set'){ return; }
+    e.preventDefault(); f.style.transition='none'; f.style.width='0'; void f.offsetWidth;
+    f.style.transition='width 2s linear'; f.style.width='100%';
+    tm=setTimeout(()=>{ tm=null; stop(); opened=Date.now(); go('set'); },2000);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{ if(tm){ stop(); toast('「設定」は2秒長おしで開きます'); } }));
+  b.addEventListener('click',()=>{ if(view==='set' && Date.now()-opened>800) go('day'); });
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+function toast(t){ let d=document.getElementById('toast'); if(!d){ d=document.createElement('div'); d.id='toast'; document.body.appendChild(d); }
+  d.textContent=t; d.classList.add('show'); clearTimeout(d._t); d._t=setTimeout(()=>d.classList.remove('show'),1800); }
 document.getElementById('tabs').onclick = e=>{ const b=e.target.closest('[data-day]'); if(!b) return; day=b.dataset.day; go('day'); };
 document.getElementById('main').addEventListener('click', e=>{
   const t=e.target.closest('[data-temp]'); if(t){ openPad(t.dataset.temp); return; }
