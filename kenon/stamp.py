@@ -1,4 +1,4 @@
-# 公開する直前に実行：左下の「更新」日時を、いまの日本時間（分まで）に書きかえます
+# 公開する直前に実行：右下の「更新」日時を、いまの日本時間（分まで）に書きかえます
 import re, datetime, os
 p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.html')
 now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y/%m/%d %H:%M')
