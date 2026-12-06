@@ -75,7 +75,7 @@ textarea{width:100%;font-size:13px;height:90px}
 .keys button{font-size:30px;padding:14px 0;border-radius:12px;border:1px solid var(--line);background:#f7f7f7}
 .keys .ok{grid-column:span 3;background:var(--blue);color:#fff;font-size:24px}
 .padhint{font-size:13px;color:var(--g);text-align:center;margin-top:8px}
-#ver{position:fixed;right:6px;bottom:4px;font-size:11px;color:#aaa}
+#ver{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:12px;color:#999;background:rgba(246,244,241,.85);padding:1px 4px;border-radius:4px}
 @page{size:A4 landscape;margin:10mm}
 @media print{
   .ptitle{font-size:18pt}
@@ -107,7 +107,7 @@ textarea{width:100%;font-size:13px;height:90px}
     <div class="padhint">「365」と押すと 36.5℃ になります</div>
   </div>
 </div>
-<div id="ver">2026-12-07版</div>
+<div id="ver">更新 2026/12/07 07:58</div>
 
 <script>
 // ===== 旅行の日程（ここを直せば日付が変わります） =====
