@@ -329,6 +329,7 @@ table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px soli
 .pgwrap .bigph img{box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:zoom-in}.pgnone{color:#8a94b0;text-align:center;padding:24px 0}.pgwrap .bigph:not(:empty)~.pgnone{display:none}.pgtip{color:#6b7280;font-size:15px;margin:0}
 #pgzoom{position:fixed;inset:0;z-index:999;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}#pgzoom img{display:block;width:100%;height:auto}#pgzoom button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;font-size:20px;padding:10px 18px;border-radius:999px;border:2px solid #1d2433;background:#fff;font-weight:700}
 .kkwarn{background:#fff0f3;border:2px solid #a61e4d;color:#a61e4d;font-weight:800;border-radius:12px;padding:8px 14px;margin-bottom:12px}.kktabs{margin-bottom:6px}.kknote{color:#6b7280;font-size:15px;margin:4px 0 10px}.kkc{border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;background:#fff}.kkc.kknone{background:#f6f7fa;color:#6b7280}.kkh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.kkh b{display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:#a61e4d;color:#fff}.kkn{flex:1;font:inherit;font-size:19px;padding:6px 10px;border:2px dashed #a61e4d;border-radius:10px;min-width:0;width:100%;box-sizing:border-box}.kkn.tel{font-size:17px;margin:2px 0}.kkr{display:grid;grid-template-columns:120px 1fr;gap:10px;border-top:1px solid #eef1f6;padding:5px 0;font-size:17px;line-height:1.6}.kkr>span{color:#a61e4d;font-weight:700}.kksub{margin:16px 0 4px;color:#a61e4d}@media(max-width:560px){.kkr{grid-template-columns:1fr;gap:0}}
+.kklock{text-align:center;padding:20px 0}.kklock input{font-size:32px;width:200px;text-align:center;letter-spacing:.3em;padding:8px;border:3px solid #a61e4d;border-radius:14px;margin:12px auto;display:block}#kkpwmsg{color:#c0392b;font-weight:700}
 </style>
 
 <div id="app"></div>
@@ -385,7 +386,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/07 10:24';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/07 10:27';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -939,7 +940,10 @@ const pgPh=k=>`<div class="pgwrap">${bigPh(k,'先生用：紙の しおりの �
 let kkTab=0;const alert0=m=>{const x=$('#kkmsg');if(x)x.textContent=m;};
 const kkIn=(k,ph,tel)=>`<input class="kkn${tel?' tel':''}" data-kk="${k}" value="${esc((S.kk&&S.kk.n&&S.kk.n[k])||'')}" placeholder="${ph}" ${tel?'inputmode="tel"':''} autocomplete="off">`;
 const kkRow=(l,v)=>v?`<div class="kkr"><span>${l}</span><div>${esc(v).replace(/\n/g,'<br>')}</div></div>`:'';
+const KKH='5ae2a92e0650167b66524c4721716e3ecf2757cd78f01ad542fb51d3c1bd626b';let kkOK=false;
+async function kkTry(v){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('shiori-kenkou:'+v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===KKH;}
 V.kenkou=()=>{if(!S.t)return `<div class="sec"><p>${R('先生《せんせい》モードの ときだけ 見《み》られます。')}</p></div>`;
+ if(!kkOK)return `<div class="kkwarn">㊙ 取り扱い注意</div><div class="sec kklock"><h3>パスワードを 入れてください</h3><input id="kkpw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="パスワード"><button class="sub" id="kkgo">ひらく</button><p id="kkpwmsg"></p><p class="kknote">アプリを とじる・生徒モードに もどすと また かぎが かかります。</p></div>`;
  const D=S.kk&&S.kk.d;
  const top=`<div class="kkwarn">㊙ 取り扱い注意　この iPad の中だけに 保存されます（公開版・ほかの 生徒用コピーには 入りません）</div>`;
  const imp=`<details class="edit"${D?'':' open'}><summary>先生用：データを 読みこむ・けす</summary><p>「kenkou_data.json」を 選ぶと 一覧が 入ります。名前・電話番号は 下の 欄に 入力してください。</p><div class="row"><label class="sub bkin">ファイルを えらぶ<input type="file" id="kkin" accept=".json,application/json"></label> ${D?'<button class="sub" id="kkdel">この iPad から けす</button>':''}</div><p id="kkmsg"></p></details>`;
@@ -951,7 +955,9 @@ V.kenkou=()=>{if(!S.t)return `<div class="sec"><p>${R('先生《せんせい》�
  if(kkTab===2)body=`<h3 class="kksub">学校管理</h3>`+D.fukuyaku.map((m,i)=>{const any=m.asa||m.hiru||m.yu||m.hoka||m.sonota;return `<div class="kkc${any?'':' kknone'}"><div class="kkh"><b>${i+1}</b>${kkIn('m'+i,'名前')}</div>${any?kkRow('朝',m.asa)+kkRow('昼',m.hiru)+kkRow('夕',m.yu)+kkRow('その他の服薬',m.hoka)+kkRow('その他',m.sonota):'<div class="kkr"><span></span><div>学校管理の 薬は なし</div></div>'}</div>`;}).join('')
   +`<h3 class="kksub">学校管理外（市販薬）</h3>`+D.shihan.map((m,i)=>`<div class="kkc"><div class="kkh"><b>市</b>${kkIn('o'+i,'名前')}</div>${kkRow('メモ',m.memo)}${kkRow('朝',m.asa)}${kkRow('昼',m.hiru)}${kkRow('夕',m.yu)}${kkRow('その他の服薬',m.hoka)}${kkRow('その他',m.sonota)}</div>`).join('');
  return top+`<div class="days kktabs">${tabs.map((t,i)=>`<button data-kkt="${i}" aria-pressed="${i===kkTab}">${t}</button>`).join('')}</div><p class="kknote">${['番号は Excelの 行の じゅん（服薬の 番号と 同じ）','番号は Excelの 行の じゅん（健康状態・服薬とは 順番が ちがう ことが あります。名前で 確認を）','番号は Excelの 行の じゅん'][kkTab]}</p>`+body+imp;};
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kkt],#kkdel');if(!b)return;if(b.id==='kkdel'){if(b.dataset.arm){delete S.kk;save();route();}else{b.dataset.arm=1;b.textContent='もう一度 おすと けします';}return;}kkTab=+b.dataset.kkt;const y=scrollY;route();scrollTo(0,y);});
+async function kkOpen(){const i=$('#kkpw');if(!i)return;if(await kkTry(i.value.trim())){kkOK=true;route();}else{i.value='';$('#kkpwmsg').textContent='パスワードが ちがいます';}}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='kkpw')kkOpen();});
+document.addEventListener('click',e=>{if(e.target.id==='kkgo'){kkOpen();return;}if(e.target.closest&&e.target.closest('#tmode'))kkOK=false;const b=e.target.closest&&e.target.closest('[data-kkt],#kkdel');if(!b)return;if(b.id==='kkdel'){if(b.dataset.arm){delete S.kk;save();route();}else{b.dataset.arm=1;b.textContent='もう一度 おすと けします';}return;}kkTab=+b.dataset.kkt;const y=scrollY;route();scrollTo(0,y);});
 const PGS=[['pg_cover','表紙《ひょうし》'],['pg_ikisaki','行《い》き先《さき》'],['pg_tenpo','天保山《てんぽうざん》マーケットプレイス・大観覧車《だいかんらんしゃ》'],['pg_doton','道頓堀《どうとんぼり》'],['pg_usjat','USJの アトラクション'],['pg_usjsp','USJ 写真《しゃしん》映《ば》えスポット']];
 V.shashin=()=>`<p class="pgtip">${R('紙《かみ》の しおりの ページです。タップすると 大《おお》きく 見《み》られます')}</p>`+PGS.map(([k,t])=>`<div class="sec"><h3>${R(t)}</h3>${pgPh(k)}</div>`).join('');
 const bigPh=(k,lab)=>`<div class="bigph" data-bigph="${k}"></div>${S.t?`<div class="tonly"><p class="mmnote">${lab}（この iPad の中だけに 保存）</p>${PH(k,'写真を えらぶ')}</div>`:''}`;
@@ -1350,7 +1356,7 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
  if(t.hasAttribute('data-kzdel')){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど 押すと けします';return;}const n=kzN(day)-1;const r=n;delete S.f[`kz${day}_${r}_a`];delete S.f[`kz${day}_${r}_n`];iset('hw:'+`kz${day}_${r}_a`,null);iset('hw:'+`kz${day}_${r}_n`,null);S.f['kzn'+day]=n;save();const y=scrollY;route();scrollTo(0,y);return;}
  if(t.id==='mkpdf'){makePDF(t,$('#pdfmsg'));return;}
  if(t.id==='tmode'){return;}
- if(t.hasAttribute('data-tmoff')){S.t=false;save();route();return;}
+ if(t.hasAttribute('data-tmoff')){S.t=false;kkOK=false;save();route();return;}
  if(t.dataset.esave){S.content=S.content||{};$$('[data-ed]').forEach(ta=>{const k=ta.dataset.ed;if(ta.value.trim()===DEF[k].trim())delete S.content[k];else S.content[k]=ta.value;});save();route();return;}
  if(t.dataset.erev){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど 押すと 原稿に もどります';return;}(EDIT[t.dataset.erev]||[]).forEach(([k])=>delete S.content[k]);save();route();return;}
  if(t.id==='copy'){const ta=$('#exp');ta.focus();ta.select();try{navigator.clipboard.writeText(ta.value).then(()=>t.textContent='コピーしました',()=>t.textContent='えらんだ文字を コピーしてください');}catch(e){t.textContent='えらんだ文字を コピーしてください';}return;}
