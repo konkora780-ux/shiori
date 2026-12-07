@@ -328,6 +328,7 @@ table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px soli
 .cpy{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.cpy>div{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}.cpy p{font-size:15px;margin:4px 0 8px}@media(max-width:640px){.cpy{grid-template-columns:1fr}}
 .pgwrap .bigph img{box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:zoom-in}.pgnone{color:#8a94b0;text-align:center;padding:24px 0}.pgwrap .bigph:not(:empty)~.pgnone{display:none}.pgtip{color:#6b7280;font-size:15px;margin:0}
 #pgzoom{position:fixed;inset:0;z-index:999;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}#pgzoom img{display:block;width:100%;height:auto}#pgzoom button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;font-size:20px;padding:10px 18px;border-radius:999px;border:2px solid #1d2433;background:#fff;font-weight:700}
+.kkwarn{background:#fff0f3;border:2px solid #a61e4d;color:#a61e4d;font-weight:800;border-radius:12px;padding:8px 14px;margin-bottom:12px}.kktabs{margin-bottom:6px}.kknote{color:#6b7280;font-size:15px;margin:4px 0 10px}.kkc{border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;background:#fff}.kkc.kknone{background:#f6f7fa;color:#6b7280}.kkh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.kkh b{display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:#a61e4d;color:#fff}.kkn{flex:1;font:inherit;font-size:19px;padding:6px 10px;border:2px dashed #a61e4d;border-radius:10px;min-width:0;width:100%;box-sizing:border-box}.kkn.tel{font-size:17px;margin:2px 0}.kkr{display:grid;grid-template-columns:120px 1fr;gap:10px;border-top:1px solid #eef1f6;padding:5px 0;font-size:17px;line-height:1.6}.kkr>span{color:#a61e4d;font-weight:700}.kksub{margin:16px 0 4px;color:#a61e4d}@media(max-width:560px){.kkr{grid-template-columns:1fr;gap:0}}
 </style>
 
 <div id="app"></div>
@@ -384,7 +385,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/07 10:14';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/07 10:24';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -847,7 +848,7 @@ gift:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3
  tel:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M10 5h6l3 8-4 3a20 20 0 0 0 9 9l3-4 8 3v6a4 4 0 0 1-4 4C18 34 6 22 6 9a4 4 0 0 1 4-4z"/></svg>',
  cam:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>'
 };
-const EXTRA=[['omiyage','お土産《みやげ》リスト','gift','#e07a1f','買《か》う 予定《よてい》の お土産《みやげ》'],['toilet','トイレ情報《じょうほう》','wc','#8a94b0',''],['shashin','しおり写真《しゃしん》','cam','#c2255c','紙《かみ》の しおりの ページ'],['gakushu','学習《がくしゅう》計画《けいかく》','book','#4c6ef5','事前《じぜん》・事後《じご》学習《がくしゅう》']];
+const EXTRA=[['omiyage','お土産《みやげ》リスト','gift','#e07a1f','買《か》う 予定《よてい》の お土産《みやげ》'],['toilet','トイレ情報《じょうほう》','wc','#8a94b0',''],['shashin','しおり写真《しゃしん》','cam','#c2255c','紙《かみ》の しおりの ページ'],['kenkou','健康《けんこう》・服薬《ふくやく》（取《と》り扱《あつか》い注意《ちゅうい》）','check','#a61e4d','先生《せんせい》モードの ときだけ'],['gakushu','学習《がくしゅう》計画《けいかく》','book','#4c6ef5','事前《じぜん》・事後《じご》学習《がくしゅう》']];
 const PAGES=[
  ['hyoushi','表紙《ひょうし》・行《い》き先《さき》','cover','#1f6fe0'],
  ['kimari','きまり・目標《もくひょう》','rule','#0f9d8a'],
@@ -883,7 +884,7 @@ function say(){return `<button class="say" data-say>よみあげ</button>`;}
 const V={};
 V.home=()=>`<div class="hero" id="hero">${skyline()}<div class="heroph" id="heroph"></div><div class="t wrap"><h1>${R('修学《しゅうがく》旅行《りょこう》のしおり')}</h1><p>${R(HY[0]||'')}<br>${R((HY[1]||'')+'　'+(HY[2]||''))}</p></div></div>
  <div class="wrap"><div class="menu">${PAGES.map(p=>`<button class="tile ${p[4]?'dark':''}" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b></button>`).join('')}</div>
- <h3 class="exh">しおり外（職員用）</h3><div class="menu exm">${EXTRA.map(p=>`<button class="tile wide" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b><small>${R(p[4]||'')}</small></button>`).join('')}</div>
+ <h3 class="exh">しおり外（職員用）</h3><div class="menu exm">${EXTRA.filter(p=>p[0]!=='kenkou'||S.t).map(p=>`<button class="tile wide" style="--c:${p[3]}" data-go="${p[0]}">${IC[p[2]]}<b>${R(p[1])}</b><small>${R(p[4]||'')}</small></button>`).join('')}</div>
  <div class="foot">${R('書《か》いたことは この iPad に のこります。')}<br>しおりの内容：${esc(VERSION)}${S.content&&Object.keys(S.content).length?'（この iPad で 先生が 編集ずみ）':''}<br>
  ${S.t?`<details class="edit" open><summary>先生用：トップの 写真</summary><p>行き先の写真などを えらぶと、トップの上に じゅんばんに 大きく出ます（この iPad の中だけに 保存。ネットには 出ません）。けすと 元の イラストに もどります。</p>${PH('top','トップに出す 写真を えらぶ')}</details>
  <details class="edit" open><summary>先生用：しおりを まるごと コピー（ファイルに 書き出す・もどす）</summary><p>この iPad の しおりの 中身を 1つの ファイルに します。ほかの iPad で「ファイルから もどす」を 押すと、同じ しおりが できます。</p>
@@ -933,6 +934,24 @@ const tmRows=l=>l.map(x=>{const m=x.match(/^(\d{1,2}[:：]\d{2})\s*(.*)$/);retur
 const heads=t=>{const G=[];for(const x of lns(t)){if(x.startsWith('■'))G.push([x.slice(1),[]]);else{if(!G.length)G.push(['',[]]);G[G.length-1][1].push(x);}}return G;};
 // 紙の しおりの ページ（写真）。名前・写真が 入るので 公開版には 入れず、この iPad の中だけに 保存
 const pgPh=k=>`<div class="pgwrap">${bigPh(k,'先生用：紙の しおりの ページの 写真を 入れます（1まい）')}${S.t?'':`<p class="pgnone">${R('（先生《せんせい》が しおりの ページを 入《い》れます）')}</p>`}</div>`;
+/* ---------- 健康・服薬（職員用・取り扱い注意） ----------
+ 中身は 公開版に 入れない。先生が この iPad に ファイルで 読みこみ、名前・電話番号は 手で 入れる */
+let kkTab=0;const alert0=m=>{const x=$('#kkmsg');if(x)x.textContent=m;};
+const kkIn=(k,ph,tel)=>`<input class="kkn${tel?' tel':''}" data-kk="${k}" value="${esc((S.kk&&S.kk.n&&S.kk.n[k])||'')}" placeholder="${ph}" ${tel?'inputmode="tel"':''} autocomplete="off">`;
+const kkRow=(l,v)=>v?`<div class="kkr"><span>${l}</span><div>${esc(v).replace(/\n/g,'<br>')}</div></div>`:'';
+V.kenkou=()=>{if(!S.t)return `<div class="sec"><p>${R('先生《せんせい》モードの ときだけ 見《み》られます。')}</p></div>`;
+ const D=S.kk&&S.kk.d;
+ const top=`<div class="kkwarn">㊙ 取り扱い注意　この iPad の中だけに 保存されます（公開版・ほかの 生徒用コピーには 入りません）</div>`;
+ const imp=`<details class="edit"${D?'':' open'}><summary>先生用：データを 読みこむ・けす</summary><p>「kenkou_data.json」を 選ぶと 一覧が 入ります。名前・電話番号は 下の 欄に 入力してください。</p><div class="row"><label class="sub bkin">ファイルを えらぶ<input type="file" id="kkin" accept=".json,application/json"></label> ${D?'<button class="sub" id="kkdel">この iPad から けす</button>':''}</div><p id="kkmsg"></p></details>`;
+ if(!D)return top+imp;
+ const tabs=['健康状態','食事','服薬'];
+ let body='';
+ if(kkTab===0)body=D.kenkou.map((h,i)=>`<div class="kkc"><div class="kkh"><b>${i+1}</b>${kkIn('h'+i,'名前')}</div>${kkRow('平熱',h.heinetsu)}${kkRow('起床・就寝',h.suimin.replace(/\n/,' ／ '))}${kkRow('乗物酔い',h.yoi)}${kkRow('排便',h.haiben)}${kkRow('服薬',h.fukuyaku)}${kkRow('その他',h.sonota)}<div class="kkr"><span>緊急時連絡先</span><div>${kkIn('t'+i+'a','電話番号・続柄（例：母）',1)}${kkIn('t'+i+'b','電話番号・続柄',1)}${kkIn('t'+i+'c','電話番号・続柄',1)}</div></div></div>`).join('');
+ if(kkTab===1)body=D.shokuji.map((f,i)=>`<div class="kkc"><div class="kkh"><b>${i+1}</b>${kkIn('f'+i,'名前')}</div>${kkRow('朝食',(f.asaJ?f.asaJ+'　':'')+f.asaR)}${kkRow('夕食',(f.yuJ?f.yuJ+'　':'')+f.yuR)}${kkRow('苦手',f.nigate)}${kkRow('配慮',f.hairyo)}</div>`).join('');
+ if(kkTab===2)body=`<h3 class="kksub">学校管理</h3>`+D.fukuyaku.map((m,i)=>{const any=m.asa||m.hiru||m.yu||m.hoka||m.sonota;return `<div class="kkc${any?'':' kknone'}"><div class="kkh"><b>${i+1}</b>${kkIn('m'+i,'名前')}</div>${any?kkRow('朝',m.asa)+kkRow('昼',m.hiru)+kkRow('夕',m.yu)+kkRow('その他の服薬',m.hoka)+kkRow('その他',m.sonota):'<div class="kkr"><span></span><div>学校管理の 薬は なし</div></div>'}</div>`;}).join('')
+  +`<h3 class="kksub">学校管理外（市販薬）</h3>`+D.shihan.map((m,i)=>`<div class="kkc"><div class="kkh"><b>市</b>${kkIn('o'+i,'名前')}</div>${kkRow('メモ',m.memo)}${kkRow('朝',m.asa)}${kkRow('昼',m.hiru)}${kkRow('夕',m.yu)}${kkRow('その他の服薬',m.hoka)}${kkRow('その他',m.sonota)}</div>`).join('');
+ return top+`<div class="days kktabs">${tabs.map((t,i)=>`<button data-kkt="${i}" aria-pressed="${i===kkTab}">${t}</button>`).join('')}</div><p class="kknote">${['番号は Excelの 行の じゅん（服薬の 番号と 同じ）','番号は Excelの 行の じゅん（健康状態・服薬とは 順番が ちがう ことが あります。名前で 確認を）','番号は Excelの 行の じゅん'][kkTab]}</p>`+body+imp;};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kkt],#kkdel');if(!b)return;if(b.id==='kkdel'){if(b.dataset.arm){delete S.kk;save();route();}else{b.dataset.arm=1;b.textContent='もう一度 おすと けします';}return;}kkTab=+b.dataset.kkt;const y=scrollY;route();scrollTo(0,y);});
 const PGS=[['pg_cover','表紙《ひょうし》'],['pg_ikisaki','行《い》き先《さき》'],['pg_tenpo','天保山《てんぽうざん》マーケットプレイス・大観覧車《だいかんらんしゃ》'],['pg_doton','道頓堀《どうとんぼり》'],['pg_usjat','USJの アトラクション'],['pg_usjsp','USJ 写真《しゃしん》映《ば》えスポット']];
 V.shashin=()=>`<p class="pgtip">${R('紙《かみ》の しおりの ページです。タップすると 大《おお》きく 見《み》られます')}</p>`+PGS.map(([k,t])=>`<div class="sec"><h3>${R(t)}</h3>${pgPh(k)}</div>`).join('');
 const bigPh=(k,lab)=>`<div class="bigph" data-bigph="${k}"></div>${S.t?`<div class="tonly"><p class="mmnote">${lab}（この iPad の中だけに 保存）</p>${PH(k,'写真を えらぶ')}</div>`:''}`;
@@ -1210,7 +1229,7 @@ async function iall(){const d=await db();if(!d)return {...mem};return new Promis
 async function backupOut(msg,tmpl){msg.textContent='じゅんび中…';try{
  let S2=S,img=await iall();
  // ひながた：生徒の 手書き（hw:／hs:）・チェック・書いたときの 記録（hg_）・きもち などは 入れない
- if(tmpl){S2=JSON.parse(JSON.stringify(S));S2.c={};for(const k of Object.keys(S2.f||{}))if(/^(hg_|_day$|feel|kz)/.test(k))delete S2.f[k];
+ if(tmpl){S2=JSON.parse(JSON.stringify(S));S2.c={};delete S2.kk;for(const k of Object.keys(S2.f||{}))if(/^(hg_|_day$|feel|kz)/.test(k))delete S2.f[k];
   img=Object.fromEntries(Object.entries(img).filter(([k])=>!/^(hw|hs):/.test(k)));}
  const data=JSON.stringify({app:'shiori2026osaka',v:1,date:new Date().toISOString(),tmpl:!!tmpl,S:S2,img});
  const d=new Date(),pad=n=>String(n).padStart(2,'0');const name=`shiori_${tmpl?'hinagata':'marugoto'}_${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
@@ -1361,12 +1380,12 @@ const lpCancel=()=>{if(!lpT)return;clearTimeout(lpT);lpT=null;const t=$('#tmode'
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>app.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#tmode'))lpCancel();},true));
 app.addEventListener('contextmenu',e=>{if(e.target.closest('#tmode'))e.preventDefault();});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('hw'))openPad(e.target);if(e.key==='Enter'&&e.target.dataset.maddin!=null){e.preventDefault();e.target.parentNode.querySelector('button').click();}});
-app.addEventListener('input',e=>{const t=e.target;
+app.addEventListener('input',e=>{const t=e.target;if(t.dataset.kk){S.kk=S.kk||{};S.kk.n=S.kk.n||{};S.kk.n[t.dataset.kk]=t.value;save();return;}
  if(t.dataset.t!=null){const k=t.dataset.t;S.f[k]=t.value;save();if(k.startsWith('kz'))kzRefresh();const g=$(`[data-g="${k}"]`);if(g)applyGuide(g.parentNode);clearTimeout(regrid.t);regrid.t=setTimeout(()=>regrid(k),500);const rb=$(`[data-rd="${k}"]`);if(rb)rb.hidden=!GT(k);$$(`[data-t="${k}"]`).forEach(x=>{if(x!==t)x.value=t.value;});}
  if(t.dataset.n){const v=t.inputMode==='numeric'?t.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,''):t.value;if(v!==t.value)t.value=v;S.f[t.dataset.n]=v;save();if(t.dataset.n.startsWith('kz'))kzRefresh();}
 });
 function kzRefresh(){const c=kzCalc();$$('[data-b]').forEach(td=>{const v=c[td.dataset.b];td.textContent=v!=null?yen(v):'';});const s=$('[data-s]'),r=$('[data-r]');if(s){s.textContent=yen(c['s'+day]);r.textContent=yen(c['b'+day]);}}
-app.addEventListener('change',async e=>{const t=e.target;if(t.dataset.room){S.f['room_'+t.dataset.room]=t.value.trim();save();return;}if(t.dataset.seat){S.f['seat_'+t.dataset.seat]=t.value.trim();save();return;}if(t.dataset.umt!=null||t.dataset.umx!=null){const rows=umeRows();const i=+(t.dataset.umt??t.dataset.umx);if(rows[i]){if(t.dataset.umt!=null)rows[i][0]=t.value.trim().replace('：',':');else rows[i][1]=t.value.trim()||'　';umeSave(rows);}return;}if(t.dataset.kzpick){if(t.value){S.f[t.dataset.kzpick]=t.value;save();const y=scrollY;route();scrollTo(0,y);}return;}if(t.dataset.omprice!=null){const L=lns(TXT('omiyage'));const i=+t.dataset.omprice;const a=(L[i]||'').split('／');while(a.length<4)a.push('');a[3]=String(Math.max(0,Math.round(+t.value||0)));L[i]=a.join('／');S.content=S.content||{};S.content.omiyage=L.join('\n');save();const y=scrollY;route();scrollTo(0,y);return;}if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
+app.addEventListener('change',async e=>{const t=e.target;if(t.id==='kkin'&&t.files.length){try{const o=JSON.parse(await t.files[0].text());if(o.app!=='shiori-kenkou')throw 0;S.kk=S.kk||{};S.kk.d=o;save();route();}catch(_){alert0('健康・服薬の ファイルでは ありません。');}t.value='';return;}if(t.dataset.room){S.f['room_'+t.dataset.room]=t.value.trim();save();return;}if(t.dataset.seat){S.f['seat_'+t.dataset.seat]=t.value.trim();save();return;}if(t.dataset.umt!=null||t.dataset.umx!=null){const rows=umeRows();const i=+(t.dataset.umt??t.dataset.umx);if(rows[i]){if(t.dataset.umt!=null)rows[i][0]=t.value.trim().replace('：',':');else rows[i][1]=t.value.trim()||'　';umeSave(rows);}return;}if(t.dataset.kzpick){if(t.value){S.f[t.dataset.kzpick]=t.value;save();const y=scrollY;route();scrollTo(0,y);}return;}if(t.dataset.omprice!=null){const L=lns(TXT('omiyage'));const i=+t.dataset.omprice;const a=(L[i]||'').split('／');while(a.length<4)a.push('');a[3]=String(Math.max(0,Math.round(+t.value||0)));L[i]=a.join('／');S.content=S.content||{};S.content.omiyage=L.join('\n');save();const y=scrollY;route();scrollTo(0,y);return;}if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
  for(const f of t.files){try{a.push(await shrink(f,/^pg_/.test(k)?2200:1000));}catch(err){warn('この 写真は 読みこめませんでした。べつの 写真で ためしてください。');}}await iset('ph:'+k,a);t.value='';drawThumbs($(`[data-th="${k}"]`));});
 document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.pgwrap .bigph img');if(!im)return;const z=document.createElement('div');z.id='pgzoom';z.innerHTML=`<img alt="" src="${im.src}"><button type="button">✕ とじる</button>`;z.querySelector('button').onclick=()=>z.remove();document.body.appendChild(z);});
 function shrink(f,m0){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=m0||1000,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',m>1000?.85:.7));};im.onerror=rej;im.src=u;});}
