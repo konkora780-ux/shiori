@@ -386,7 +386,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/07 10:27';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/07 10:28';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -940,7 +940,7 @@ const pgPh=k=>`<div class="pgwrap">${bigPh(k,'先生用：紙の しおりの �
 let kkTab=0;const alert0=m=>{const x=$('#kkmsg');if(x)x.textContent=m;};
 const kkIn=(k,ph,tel)=>`<input class="kkn${tel?' tel':''}" data-kk="${k}" value="${esc((S.kk&&S.kk.n&&S.kk.n[k])||'')}" placeholder="${ph}" ${tel?'inputmode="tel"':''} autocomplete="off">`;
 const kkRow=(l,v)=>v?`<div class="kkr"><span>${l}</span><div>${esc(v).replace(/\n/g,'<br>')}</div></div>`:'';
-const KKH='5ae2a92e0650167b66524c4721716e3ecf2757cd78f01ad542fb51d3c1bd626b';let kkOK=false;
+const KKH='cf33e7a8aafb0d700db7a5f12135d3f6bd2b4cc81e8abaec532d9118a350e37e';let kkOK=false;
 async function kkTry(v){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('shiori-kenkou:'+v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===KKH;}
 V.kenkou=()=>{if(!S.t)return `<div class="sec"><p>${R('先生《せんせい》モードの ときだけ 見《み》られます。')}</p></div>`;
  if(!kkOK)return `<div class="kkwarn">㊙ 取り扱い注意</div><div class="sec kklock"><h3>パスワードを 入れてください</h3><input id="kkpw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="パスワード"><button class="sub" id="kkgo">ひらく</button><p id="kkpwmsg"></p><p class="kknote">アプリを とじる・生徒モードに もどすと また かぎが かかります。</p></div>`;
