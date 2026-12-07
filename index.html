@@ -337,6 +337,7 @@ table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px soli
 .kkt{display:inline-block;font-size:13px;font-weight:800;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:2px;color:#fff}.kkt.pre{background:#e8590c}.kkt.post{background:#1f6fe0}
 .kkx{margin-top:10px;background:#fff0f3;border:2px solid #a61e4d;border-radius:12px;padding:8px 12px}.kkx>b{color:#a61e4d}.kkx li{font-size:17px}.kkmemo{margin-top:8px;background:#fffbe6;border-radius:10px;padding:6px 12px;font-size:17px;font-weight:700}
 @media(max-width:560px){.kkmd{grid-template-columns:1fr}}
+.kkotc{margin-top:10px;background:#f1f8ff;border:2px dashed #1f6fe0;border-radius:12px;padding:8px 12px}.kkotc>b{color:#1f6fe0}.kkotc li{font-size:17px}
 </style>
 
 <div id="app"></div>
@@ -393,7 +394,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/07 10:55';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/07 10:57';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -975,9 +976,9 @@ V.kenkou=()=>{if(!S.t)return `<div class="sec"><p>${R('先生《せんせい》�
  if(kkTab===0)body=D.kenkou.map((h,i)=>`<div class="kkc"><div class="kkh"><b>${i+1}</b>${kkIn('h'+i,'名前')}</div>${kkRow('平熱',h.heinetsu)}${kkRow('起床・就寝',h.suimin.replace(/\n/,' ／ '))}${kkRow('乗物酔い',h.yoi)}${kkRow('排便',h.haiben)}${kkRow('服薬',h.fukuyaku)}${kkRow('その他',h.sonota)}<div class="kkr"><span>緊急時連絡先</span><div>${['a','b','c'].map(x=>`<div class="kktel">${kkIn('t'+i+x+'r','続柄（例：母）')}${kkIn('t'+i+x,'電話番号',1)}</div>`).join('')}</div></div></div>`).join('');
  if(kkTab===1)body=D.shokuji.map((f,i)=>`<div class="kkc"><div class="kkh"><b>${i+1}</b>${kkSame(i)}</div>${kkRow('朝食',(f.asaJ?f.asaJ+'　':'')+f.asaR)}${kkRow('夕食',(f.yuJ?f.yuJ+'　':'')+f.yuR)}${kkRow('苦手',f.nigate)}${kkRow('配慮',f.hairyo)}</div>`).join('');
  if(kkTab===2)body=`<h3 class="kksub">学校管理</h3>`+D.fukuyaku.map((m,i)=>{const any=m.asa||m.hiru||m.yu||m.hoka||m.sonota;if(!any)return `<div class="kkc kknone kkmin"><div class="kkh"><b>${i+1}</b>${kkSame(i)}<span class="kknm">薬 なし</span></div></div>`;
-  return `<div class="kkc"><div class="kkh"><b>${i+1}</b>${kkSame(i)}</div><div class="kkmd">${kkMed('朝','asa',m.asa)}${m.hiru?kkMed('昼','hiru',m.hiru):''}${kkMed('夕','yu',m.yu)}</div>${m.hoka?`<div class="kkx"><b>⚠ その他の 服薬（発作時・入浴後 など）</b>${kkLines(m.hoka)}</div>`:''}${m.sonota?`<div class="kkmemo">📝 ${esc(m.sonota)}</div>`:''}</div>`;}).join('')
-  +`<h3 class="kksub">学校管理外（市販薬）</h3>`+D.shihan.map((m,i)=>`<div class="kkc"><div class="kkh"><b>市</b>${kkSel('os'+i,5)}</div>${kkRow('メモ',m.memo)}${kkRow('朝',m.asa)}${kkRow('昼',m.hiru)}${kkRow('夕',m.yu)}${kkRow('その他の服薬',m.hoka)}${kkRow('その他',m.sonota)}</div>`).join('');
- return top+`<div class="days kktabs">${tabs.map((t,i)=>`<button data-kkt="${i}" aria-pressed="${i===kkTab}">${t}</button>`).join('')}</div><p class="kknote">${['番号は Excelの 行の じゅん（服薬の 番号と 同じ）','名前は 健康状態と 同じ じゅんで 自動で 出ます','名前は 健康状態と 同じ じゅんで 自動で 出ます。市販薬は 名前を えらびます'][kkTab]}</p>`+body+imp;};
+  return `<div class="kkc"><div class="kkh"><b>${i+1}</b>${kkSame(i)}</div><div class="kkmd">${kkMed('朝','asa',m.asa)}${m.hiru?kkMed('昼','hiru',m.hiru):''}${kkMed('夕','yu',m.yu)}</div>${m.hoka?`<div class="kkx"><b>⚠ その他の 服薬（発作時・入浴後 など）</b>${kkLines(m.hoka)}</div>`:''}${i===5?(D.shihan||[]).filter(o=>o.hoka||o.asa||o.yu).map(o=>`<div class="kkotc"><b>🛍 学校管理外（市販薬）</b>${kkLines([o.asa,o.yu,o.hoka].filter(Boolean).join('\n'))}</div>`).join(''):''}${m.sonota?`<div class="kkmemo">📝 ${esc(m.sonota)}</div>`:''}</div>`;}).join('')
+  ;
+ return top+`<div class="days kktabs">${tabs.map((t,i)=>`<button data-kkt="${i}" aria-pressed="${i===kkTab}">${t}</button>`).join('')}</div><p class="kknote">${['番号は Excelの 行の じゅん（服薬の 番号と 同じ）','名前は 健康状態と 同じ じゅんで 自動で 出ます','名前は 健康状態と 同じ じゅんで 自動で 出ます'][kkTab]}</p>`+body+imp;};
 async function kkOpen(){const i=$('#kkpw');if(!i)return;$('#kkpwmsg').textContent='たしかめています…';if(await kkTry(i.value.trim())){kkOK=true;route();}else{i.value='';$('#kkpwmsg').textContent='パスワードが ちがいます';}}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='kkpw')kkOpen();});
 document.addEventListener('click',e=>{if(e.target.id==='kkgo'){kkOpen();return;}if(e.target.closest&&e.target.closest('#tmode'))kkOK=false;const b=e.target.closest&&e.target.closest('[data-kkt],#kkdel');if(!b)return;if(b.id==='kkdel'){if(b.dataset.arm){delete S.kk;save();route();}else{b.dataset.arm=1;b.textContent='もう一度 おすと けします';}return;}kkTab=+b.dataset.kkt;const y=scrollY;route();scrollTo(0,y);});
