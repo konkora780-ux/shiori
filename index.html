@@ -223,6 +223,7 @@ body.tmode .kbt[data-t]{display:block!important;border-color:#5b3fd6;border-styl
 #rd .cnt{font-size:17px;opacity:.7}
 .bar .tsm{margin:0 0 0 auto!important;font-size:13px!important;padding:6px 10px!important;width:auto!important;opacity:.75}
 #warn{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;max-width:min(92vw,640px);background:#fff3f4;color:#8a1324;border:2px solid #e8455a;border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:0 4px 16px #0002}
+#note{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:#ebfbee;color:#2b8a3e;border:2px solid #40c057;border-radius:12px;padding:10px 18px;font-weight:800;font-size:18px;box-shadow:0 4px 16px #0002}#note[hidden]{display:none}
 .nospeech .say,.nospeech #rd .rds{display:none!important}
 .kzin,.kz .kzin{display:block;width:100%!important;max-width:none!important;margin:0 0 6px;font:inherit;font-size:20px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
 body.tmode .kzin{display:none}
@@ -374,6 +375,8 @@ const KEY='shiori2026osaka';
 let S={f:{},c:{},content:{},t:false};
 try{const v=localStorage.getItem(KEY);if(v)S=Object.assign(S,JSON.parse(v));}catch(e){}
 window.addEventListener('pagehide',()=>{clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}});
+function note(m){let w=$('#note');if(!w){w=document.createElement('div');w.id='note';w.setAttribute('role','status');document.body.appendChild(w);}w.textContent=m;w.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>{w.hidden=true;},3500);}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
 function warn(m){let w=$('#warn');if(!w){w=document.createElement('div');w.id='warn';w.setAttribute('role','alert');document.body.appendChild(w);}w.textContent=m;w.hidden=false;clearTimeout(warn.t);warn.t=setTimeout(()=>{w.hidden=true;},7000);}
 const FULL='保存《ほぞん》できませんでした。iPadの 空《あ》き容量《ようりょう》が たりないかもしれません。いらない 写真《しゃしん》を けしてから、もう一度《いちど》 ためしてください。';
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){warn(FULL.replace(/《[^》]*》/g,''));}},200);}
@@ -395,7 +398,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/07 17:06';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/08 18:49';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -1425,7 +1428,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.dataset.kk){S.kk=S.kk||{}
 });
 function kzRefresh(){const c=kzCalc();$$('[data-b]').forEach(td=>{const v=c[td.dataset.b];td.textContent=v!=null?yen(v):'';});const s=$('[data-s]'),r=$('[data-r]');if(s){s.textContent=yen(c['s'+day]);r.textContent=yen(c['b'+day]);}}
 app.addEventListener('change',async e=>{const t=e.target;if(t.tagName==='SELECT'&&t.dataset.kk){S.kk.n=S.kk.n||{};S.kk.n[t.dataset.kk]=t.value;save();return;}if(t.dataset.kktel){t.value=fmtTel(t.value);S.kk.n[t.dataset.kk]=t.value;save();return;}if(t.id==='kkin'&&t.files.length){try{const o=JSON.parse(await t.files[0].text());if(o.app!=='shiori-kenkou')throw 0;S.kk=S.kk||{};o.own=1;S.kk.d=o;save();route();}catch(_){alert0('健康・服薬の ファイルでは ありません。');}t.value='';return;}if(t.dataset.room){S.f['room_'+t.dataset.room]=t.value.trim();save();return;}if(t.dataset.seat){S.f['seat_'+t.dataset.seat]=t.value.trim();save();return;}if(t.dataset.umt!=null||t.dataset.umx!=null){const rows=umeRows();const i=+(t.dataset.umt??t.dataset.umx);if(rows[i]){if(t.dataset.umt!=null)rows[i][0]=t.value.trim().replace('：',':');else rows[i][1]=t.value.trim()||'　';umeSave(rows);}return;}if(t.dataset.kzpick){if(t.value){S.f[t.dataset.kzpick]=t.value;save();const y=scrollY;route();scrollTo(0,y);}return;}if(t.dataset.omprice!=null){const L=lns(TXT('omiyage'));const i=+t.dataset.omprice;const a=(L[i]||'').split('／');while(a.length<4)a.push('');a[3]=String(Math.max(0,Math.round(+t.value||0)));L[i]=a.join('／');S.content=S.content||{};S.content.omiyage=L.join('\n');save();const y=scrollY;route();scrollTo(0,y);return;}if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
- for(const f of t.files){try{a.push(await shrink(f,/^pg_/.test(k)?2200:1000));}catch(err){warn('この 写真は 読みこめませんでした。べつの 写真で ためしてください。');}}await iset('ph:'+k,a);t.value='';drawThumbs($(`[data-th="${k}"]`));});
+ const fs=[...t.files];t.value='';let n=0,ok=true;for(const f of fs){note('しゃしんを ほぞん しています…（'+(n+1)+'/'+fs.length+'）');try{a.push(await shrink(f,/^pg_/.test(k)?2200:1000));}catch(err){warn('この 写真は 読みこめませんでした。べつの 写真で ためしてください。');continue;}if(!(await iset('ph:'+k,a))){ok=false;break;}n++;drawThumbs($(`[data-th="${k}"]`));}const chk=(await iget('ph:'+k))||[];if(ok&&n&&chk.length>=a.length)note('✓ しゃしんを ほぞん しました');else if(n||!ok)warn('しゃしんが ほぞん できなかったかも しれません。もう一度 ためしてください。');drawThumbs($(`[data-th="${k}"]`));});
 document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.pgwrap .bigph img');if(!im)return;const z=document.createElement('div');z.id='pgzoom';z.innerHTML=`<img alt="" src="${im.src}"><button type="button">✕ とじる</button>`;z.querySelector('button').onclick=()=>z.remove();document.body.appendChild(z);});
 function shrink(f,m0){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=m0||1000,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',m>1000?.85:.7));};im.onerror=rej;im.src=u;});}
 let sayBtn=null;
