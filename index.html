@@ -398,12 +398,21 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/09 22:04';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/09 22:10';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
    ・行く場所・連絡先は、空行（何も書かない行）で区切ります */
 const DEF={
+kzrec:`1／くうちゅうていえん／250
+2／くっきー／928
+2／じんべえざめ／600
+2／ひるごはん／1364
+2／かんらんしゃ／500
+2／さんぐらす／660
+2／かるぴす／350
+2／たこやき／0
+2／なまちゃ／140`,
 toilet:`■花巻空港（1日目 11:30〜13:35・4日目 14:45〜15:10）
 ベッド：あり
 ベッドのある トイレの場所は 当日 1F 総合案内所で 確認
@@ -815,7 +824,7 @@ nittei:[['nittei1','1日目（1行目は「日付：…」、あとは「時刻 
 basho:[['basho','行く場所（1行目：名前／2行目：住所／3行目から：どんなところ／「ミッション：」ではじまる行＝写真ミッション。場所と場所の間は空行）']],
 mochimono:[['mochimono','持ち物（1行に1つ。■ではじまる行＝見出し、／のあとはメモ）']],
 furikaeri:[['furi1','1日目の〇をつける項目（1行に1つ）'],['furi2','2日目'],['furi3','3日目'],['furi4','4日目']],
-kozukai:[],
+kozukai:[['kzrec','先生の 記録（こづかい帳に 入れる分）。1行に1つ「日／おてほん／金額」。例：2／なまちゃ／140。ほぞんすると、あいている行に 1回だけ 入ります（すでにある行は 変わりません）。ほかの 生徒で 使うときは ぜんぶ けして から にしてください。']],
 toilet:[['toilet','トイレ情報（■場所、次の行「ベッド：あり／なし／調査中」、そのあと メモを1行ずつ）']],
 gakushu:[['gakushu','学習計画（■日付、その下に「時間目／内容」を1行ずつ）']],
 usjme:[['usjme','わたしの USJ（1行に1つ。「時刻 内容」か 内容だけ）'],['usjm','ミッション（1行に1つ。お土産は お土産リストの USJの品が 自動で 入ります）']],
@@ -1068,8 +1077,11 @@ V.furikaeri=()=>`<button class="showbtn" id="showgo">📺 ${R('発表《はっ�
  <div class="sec"><h3>${R('振《ふ》り返《かえ》り')}　${day}日目</h3><p>${R('☆楽《たの》しかったことに 〇をつけよう。')}</p><div class="mm">${FURI[day-1].map((m,i)=>{const k=`fr${day}_${i}`;return `<button class="chk" data-c="${k}" aria-pressed="${!!S.c[k]}"><span class="maru"></span><span>${R(m)}</span></button>`}).join('')}</div></div>
  ${feelHTML(day)}<div class="sec">${HW('fk'+day,1.5,6,'☆思《おも》い出《で》や感想《かんそう》')}</div><div class="sec"><div class="hwlab">${R('写真《しゃしん》')}</div>${PH('fp'+day,'しゃしんを えらぶ')}</div>`;
 /* こづかい帳：先生が記録した分（アプリ更新で入る。入れたものは1回だけ・あいている行だけに入れる） */
-const KZSEED={1:[['くうちゅうていえん','250']],2:[['くっきー','928'],['じんべえざめ','600'],['ひるごはん','1364'],['かんらんしゃ','500'],['さんぐらす','660'],['かるぴす','350'],['たこやき','0'],['なまちゃ','140']]};
-function kzSeed(){if(!S||!S.f)return;const done=S.f._kzs=S.f._kzs||{};let ch=false;for(const d in KZSEED){KZSEED[d].forEach(([n,a])=>{const id=d+':'+n;if(done[id])return;done[id]=1;ch=true;const N=Math.max(1,+(S.f['kzn'+d]||1));for(let r=0;r<N;r++)if(S.f[`kz${d}_${r}_n`]===n)return;let r=0;while(r<N&&(S.f[`kz${d}_${r}_n`]||S.f[`kz${d}_${r}_a`]))r++;S.f[`kz${d}_${r}_n`]=n;S.f[`kz${d}_${r}_a`]=a;if(r>=N)S.f['kzn'+d]=r+1;});}if(ch)save();}
+function kzSeed(){if(!S||!S.f||!TXT('kzrec'))return;const done=S.f._kzs=S.f._kzs||{};let ch=false;const z=v=>String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+ const L=lns(TXT('kzrec')).map(x=>x.split(/[／\/]/).map(y=>y.trim())).filter(x=>/^[1-4]$/.test(z(x[0]))&&x[1]);
+ next:for(const [d0,n,a0] of L){const d=z(d0),a=z(a0).replace(/[^0-9]/g,''),id=d+':'+n;if(done[id])continue;done[id]=1;ch=true;const N=Math.max(1,+(S.f['kzn'+d]||1));
+  for(let r=0;r<N;r++)if(S.f[`kz${d}_${r}_n`]===n)continue next;let r=0;while(r<N&&(S.f[`kz${d}_${r}_n`]||S.f[`kz${d}_${r}_a`]))r++;S.f[`kz${d}_${r}_n`]=n;S.f[`kz${d}_${r}_a`]=a;if(r>=N)S.f['kzn'+d]=r+1;}
+ if(ch)save();}
 const kzN=d=>Math.max(1,+(S.f['kzn'+d]||1));const num=v=>+String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'')||0;
 function kzCalc(){let bal=num(S.f.kz_start);const out={};for(let d=1;d<=4;d++){let sub=0;for(let r=0;r<kzN(d);r++){const a=num(S.f[`kz${d}_${r}_a`]);if(a){sub+=a;bal-=a;out[`${d}_${r}`]=bal;}}out['s'+d]=sub;out['b'+d]=bal;}return out;}
 V.kozukai=()=>{const c=kzCalc();return `<div class="sec panel"><h3>${R('もってきたお金《かね》')}</h3><div style="max-width:420px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz_start" value="${esc(S.f.kz_start||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW('kz_start',4,1,'','金額《きんがく》（数字《すうじ》）')}</div>円</div>
@@ -1274,7 +1286,7 @@ async function iall(){const d=await db();if(!d)return {...mem};return new Promis
 async function backupOut(msg,tmpl){msg.textContent='じゅんび中…';try{
  let S2=S,img=await iall();
  // ひながた：生徒の 手書き（hw:／hs:）・チェック・書いたときの 記録（hg_）・きもち などは 入れない
- if(tmpl){S2=JSON.parse(JSON.stringify(S));S2.c={};delete S2.kk;for(const k of Object.keys(S2.f||{}))if(/^(hg_|_day$|feel|kz)/.test(k))delete S2.f[k];
+ if(tmpl){S2=JSON.parse(JSON.stringify(S));S2.c={};delete S2.kk;for(const k of Object.keys(S2.f||{}))if(/^(hg_|_day$|feel|kz|_kzs$)/.test(k))delete S2.f[k];S2.content=S2.content||{};S2.content.kzrec='';
   img=Object.fromEntries(Object.entries(img).filter(([k])=>!/^(hw|hs):/.test(k)));}
  const data=JSON.stringify({app:'shiori2026osaka',v:1,date:new Date().toISOString(),tmpl:!!tmpl,S:S2,img});
  const d=new Date(),pad=n=>String(n).padStart(2,'0');const name=`shiori_${tmpl?'hinagata':'marugoto'}_${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
