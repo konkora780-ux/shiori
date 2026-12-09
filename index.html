@@ -398,7 +398,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/08 18:49';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/09 22:04';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -1067,6 +1067,9 @@ const feelHTML=d=>`<div class="sec"><h3>${R('きょうの きもち')}</h3><p>${
 V.furikaeri=()=>`<button class="showbtn" id="showgo">📺 ${R('発表《はっぴょう》モード（報告会《ほうこくかい》用《よう》）')}</button><div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
  <div class="sec"><h3>${R('振《ふ》り返《かえ》り')}　${day}日目</h3><p>${R('☆楽《たの》しかったことに 〇をつけよう。')}</p><div class="mm">${FURI[day-1].map((m,i)=>{const k=`fr${day}_${i}`;return `<button class="chk" data-c="${k}" aria-pressed="${!!S.c[k]}"><span class="maru"></span><span>${R(m)}</span></button>`}).join('')}</div></div>
  ${feelHTML(day)}<div class="sec">${HW('fk'+day,1.5,6,'☆思《おも》い出《で》や感想《かんそう》')}</div><div class="sec"><div class="hwlab">${R('写真《しゃしん》')}</div>${PH('fp'+day,'しゃしんを えらぶ')}</div>`;
+/* こづかい帳：先生が記録した分（アプリ更新で入る。入れたものは1回だけ・あいている行だけに入れる） */
+const KZSEED={1:[['くうちゅうていえん','250']],2:[['くっきー','928'],['じんべえざめ','600'],['ひるごはん','1364'],['かんらんしゃ','500'],['さんぐらす','660'],['かるぴす','350'],['たこやき','0'],['なまちゃ','140']]};
+function kzSeed(){if(!S||!S.f)return;const done=S.f._kzs=S.f._kzs||{};let ch=false;for(const d in KZSEED){KZSEED[d].forEach(([n,a])=>{const id=d+':'+n;if(done[id])return;done[id]=1;ch=true;const N=Math.max(1,+(S.f['kzn'+d]||1));for(let r=0;r<N;r++)if(S.f[`kz${d}_${r}_n`]===n)return;let r=0;while(r<N&&(S.f[`kz${d}_${r}_n`]||S.f[`kz${d}_${r}_a`]))r++;S.f[`kz${d}_${r}_n`]=n;S.f[`kz${d}_${r}_a`]=a;if(r>=N)S.f['kzn'+d]=r+1;});}if(ch)save();}
 const kzN=d=>Math.max(1,+(S.f['kzn'+d]||1));const num=v=>+String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'')||0;
 function kzCalc(){let bal=num(S.f.kz_start);const out={};for(let d=1;d<=4;d++){let sub=0;for(let r=0;r<kzN(d);r++){const a=num(S.f[`kz${d}_${r}_a`]);if(a){sub+=a;bal-=a;out[`${d}_${r}`]=bal;}}out['s'+d]=sub;out['b'+d]=bal;}return out;}
 V.kozukai=()=>{const c=kzCalc();return `<div class="sec panel"><h3>${R('もってきたお金《かね》')}</h3><div style="max-width:420px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz_start" value="${esc(S.f.kz_start||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW('kz_start',4,1,'','金額《きんがく》（数字《すうじ》）')}</div>円</div>
@@ -1340,7 +1343,7 @@ function closeShow(){const el=$('#sh');if(document.fullscreenElement)document.ex
 /* ---------- render & routing ---------- */
 const app=$('#app');
 {const u=document.createElement('div');u.id='upd';u.textContent='更新 '+UPDATED;document.body.appendChild(u);}
-function route(){loadContent();document.body.classList.toggle('tmode',!!S.t);const h=(location.hash||'#home').slice(1);const p=PAGES.find(x=>x[0]===h)||EXTRA.find(x=>x[0]===h);
+function route(){loadContent();try{kzSeed();}catch(e){}document.body.classList.toggle('tmode',!!S.t);const h=(location.hash||'#home').slice(1);const p=PAGES.find(x=>x[0]===h)||EXTRA.find(x=>x[0]===h);
  const tb=S.t?`<div class="tbar"><div class="wrap">先生モード中（おてほん入力・内容の編集ができます）<button data-tmoff>生徒モードにもどす</button></div></div>`:'';
  if(!p){app.innerHTML=tb+V.home();}else{const i=PAGES.indexOf(p);const pv=i<0?null:PAGES[i-1],nx=i<0?null:PAGES[i+1];
   app.innerHTML=tb+`<div class="bar"><div class="wrap"><button class="back" data-go="home">← メニュー</button><h2>${R(p[1])}</h2>${S.t?'':`<button class="reset tsm" id="tmode" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation">${R('先生《せんせい》モード（長《なが》おし）')}</button>`}</div></div><div class="wrap page">${S.t?editPanel(h):''}${V[h]()}<div class="np">${pv?`<button data-go="${pv[0]}">← ${R(pv[1])}</button>`:'<span></span>'}${nx?`<button data-go="${nx[0]}">${R(nx[1])} →</button>`:''}</div></div>`;}
