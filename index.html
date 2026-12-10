@@ -399,7 +399,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/10 21:23';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/10 21:26';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -791,7 +791,8 @@ furi2:`かいゆうかん
 furi3:`USJ
 USJの ごはん
 でんしゃ
-ホテル`,
+ホテル
+マリオカート`,
 furi4:`大阪《おおさか》ステーションシティ
 リムジンバス
 ひこうき
