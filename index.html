@@ -398,7 +398,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/09 22:10';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/10 21:16';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -412,7 +412,19 @@ kzrec:`1／くうちゅうていえん／250
 2／さんぐらす／660
 2／かるぴす／350
 2／たこやき／0
-2／なまちゃ／140`,
+2／なまちゃ／140
+3／ひるごはん／3500
+3／まりおはっと／4300
+3／ぬいぐるみ／3500
+3／ふくろ／20
+3／てぶくろ／2700
+3／くっきー／1400
+3／くっきーのはこ／1700
+3／ちょきんばこ／1900
+3／にんぎょうやき／1600
+3／ちょこれーと／1900
+3／ふくろ／20
+3／ゆうごはん／890`,
 toilet:`■花巻空港（1日目 11:30〜13:35・4日目 14:45〜15:10）
 ベッド：あり
 ベッドのある トイレの場所は 当日 1F 総合案内所で 確認
@@ -1079,8 +1091,8 @@ V.furikaeri=()=>`<button class="showbtn" id="showgo">📺 ${R('発表《はっ�
 /* こづかい帳：先生が記録した分（アプリ更新で入る。入れたものは1回だけ・あいている行だけに入れる） */
 function kzSeed(){if(!S||!S.f||!TXT('kzrec'))return;const done=S.f._kzs=S.f._kzs||{};let ch=false;const z=v=>String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
  const L=lns(TXT('kzrec')).map(x=>x.split(/[／\/]/).map(y=>y.trim())).filter(x=>/^[1-4]$/.test(z(x[0]))&&x[1]);
- next:for(const [d0,n,a0] of L){const d=z(d0),a=z(a0).replace(/[^0-9]/g,''),id=d+':'+n;if(done[id])continue;done[id]=1;ch=true;const N=Math.max(1,+(S.f['kzn'+d]||1));
-  for(let r=0;r<N;r++)if(S.f[`kz${d}_${r}_n`]===n)continue next;let r=0;while(r<N&&(S.f[`kz${d}_${r}_n`]||S.f[`kz${d}_${r}_a`]))r++;S.f[`kz${d}_${r}_n`]=n;S.f[`kz${d}_${r}_a`]=a;if(r>=N)S.f['kzn'+d]=r+1;}
+ const seen={};for(const [d0,n,a0] of L){const d=z(d0),a=z(a0).replace(/[^0-9]/g,''),q=seen[d+':'+n]=(seen[d+':'+n]||0)+1,id=d+':'+n+(q>1?'#'+q:'');if(done[id])continue;done[id]=1;ch=true;const N=Math.max(1,+(S.f['kzn'+d]||1));
+  let have=0;for(let r=0;r<N;r++)if(S.f[`kz${d}_${r}_n`]===n)have++;if(have>=q)continue;let r=0;while(r<N&&(S.f[`kz${d}_${r}_n`]||S.f[`kz${d}_${r}_a`]))r++;S.f[`kz${d}_${r}_n`]=n;S.f[`kz${d}_${r}_a`]=a;if(r>=N)S.f['kzn'+d]=r+1;}
  if(ch)save();}
 const kzN=d=>Math.max(1,+(S.f['kzn'+d]||1));const num=v=>+String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'')||0;
 function kzCalc(){let bal=num(S.f.kz_start);const out={};for(let d=1;d<=4;d++){let sub=0;for(let r=0;r<kzN(d);r++){const a=num(S.f[`kz${d}_${r}_a`]);if(a){sub+=a;bal-=a;out[`${d}_${r}`]=bal;}}out['s'+d]=sub;out['b'+d]=bal;}return out;}
