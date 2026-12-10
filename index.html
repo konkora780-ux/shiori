@@ -354,7 +354,7 @@ table.pseat{border-collapse:collapse;margin:4px 0}table.pseat td{border:1px soli
     <button id="er">けしゴム</button>
     <button id="gd">おてほん</button>
     <button id="undo">ひとつ もどす</button>
-    <button id="clr">ぜんぶ けす</button>
+    <button id="clr" hidden style="display:none">ぜんぶ けす</button>
     <button id="cancel">やめる</button>
     <button id="ok" class="ok">かけた！</button>
   </div>
@@ -399,7 +399,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/10 21:26';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/11 06:41';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
