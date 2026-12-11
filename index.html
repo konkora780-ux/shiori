@@ -184,6 +184,7 @@ body.tmode .kbt[data-t]{display:block!important;border-color:#5b3fd6;border-styl
 .pkz{width:100%;border-collapse:collapse}.pkz th,.pkz td{border:1px solid #d5dbe8;padding:3px 6px;font-size:14px}.pkz td:first-child{width:55%}
 .pn{text-align:right;white-space:nowrap}
 .pdf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.prsel{width:100%;background:#f3f7ff;border-radius:14px;padding:10px 12px}.prchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.prc{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #cfe0ff;border-radius:12px;padding:8px 12px;font-weight:700;font-size:17px}.prc input{width:22px;height:22px}.prsel .row button{background:#fff;color:#1f6fe0;border:2px solid #1f6fe0;font-size:15px;padding:6px 12px}
 .pdf button{border:0;background:#1f6fe0;color:#fff;border-radius:14px;padding:12px 20px;font-weight:700;font-size:18px}
 #upd{position:fixed;right:6px;bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:70;font-size:11px;color:#6b7590;background:rgba(255,255,255,.85);padding:2px 7px;border-radius:8px;pointer-events:none}
 .pvbar .pvop{background:#1f6fe0;color:#fff}
@@ -399,7 +400,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/11 12:19';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/11 16:24';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -938,7 +939,7 @@ V.home=()=>`<div class="hero" id="hero">${skyline()}<div class="heroph" id="hero
  <div class="row"><button id="copy" class="sub">コピーする</button></div>
  <label for="imp">② ほかの iPad では、ここに貼りつけて「読みこむ」</label><textarea id="imp" rows="3"></textarea>
  <div class="row"><button id="doimp">読みこむ</button><span id="impmsg"></span></div></details>
- <div class="pdf"><button id="mkpdf">しおり一式を PDF にする（印刷用）</button><span id="pdfmsg"></span></div>
+ <div class="pdf"><div class="prsel"><b>印刷する ページを えらぶ</b><div class="prchips">${PSEC.map(([k,l])=>`<label class="prc"><input type="checkbox" data-prsel="${k}" ${prSel().includes(k)?'checked':''}>${l}</label>`).join('')}</div><div class="row"><button class="sub" data-prall="1">ぜんぶ えらぶ</button><button class="sub" data-prall="0">ぜんぶ はずす</button></div></div><button id="mkpdf">えらんだ ページを PDF にする（印刷用）</button><span id="pdfmsg"></span></div>
  <button class="reset" id="reset">ぜんぶ けす（はじめから）</button>`:`<button class="reset" id="tmode" style="-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation">${R('先生《せんせい》モード（長《なが》おし）')}</button>`}</div></div>`;
 V.hyoushi=()=>`<div class="sec"><h3>${R(HY[0]||'')}</h3>
  <div class="place"><div>${HW('cv_nen',3,1,'年《ねん》')}</div><div>${HW('cv_kumi',3,1,'組《くみ》')}</div></div>${HW('cv_name',4.5,1,'名前《なまえ》')}</div>
@@ -1179,49 +1180,52 @@ const pMark=h=>h.replace(/\s*［トイレ・ベッド］/g,()=>'<span class="pwc
 async function pPage(k,t,id){const a=(await iget('ph:'+k))||[];return a.length?['<!--page-->',pH(id,t),`<div class="pfull"><img src="${a[0]}"></div>`]:[];}
 function pH(id,t){const g=PAGES.find(x=>x[0]===id)||EXTRA.find(x=>x[0]===id)||['','','cover','#1f6fe0'];const fg=g[4]===1?'#3a2a00':'#ffffff';
  return `<h2 class="ph2" style="background:${g[3]};color:${fg}"><span class="pic">${pIcon(IC[g[2]],fg)}</span><span>${R(t)}</span></h2>`;}
+const SEC=id=>'<!--sec:'+id+'-->';
+const PSEC=[['hyoushi','表紙'],['kimari','きまり・目標'],['nittei','日程'],['basho','行く場所'],['usj','USJの回り方'],['usjme','わたしのUSJ'],['zaseki','座席'],['heya','部屋割り'],['mochimono','持ち物'],['furikaeri','振り返り'],['kozukai','こづかい帳'],['shiki','出発式・帰校式'],['renraku','緊急連絡先']];
+const prSel=()=>{const v=S.f.prsel;return Array.isArray(v)?v:PSEC.map(x=>x[0]);};
 async function printBlocks(){loadContent();const B=[];let HID='hyoushi';const H=(t,id)=>{if(id)HID=id;return pH(HID,t);};const BR='<!--page-->';
- B.push(`<div class="pcover"><div class="phero">${skyline()}<div class="pht"><h1>${R('修学《しゅうがく》旅行《りょこう》のしおり')}</h1><p>${R(HY[0]||'')}</p></div></div><div class="pdest"><div class="pdb">${R('学校《がっこう》')}</div><b>→</b><div class="pdb">${R(HY[1]||'')}</div></div><div class="pdate">${R(HY[2]||'')}</div>
+ B.push(SEC('hyoushi'),`<div class="pcover"><div class="phero">${skyline()}<div class="pht"><h1>${R('修学《しゅうがく》旅行《りょこう》のしおり')}</h1><p>${R(HY[0]||'')}</p></div></div><div class="pdest"><div class="pdb">${R('学校《がっこう》')}</div><b>→</b><div class="pdb">${R(HY[1]||'')}</div></div><div class="pdate">${R(HY[2]||'')}</div>
   <div class="prow"><div>${R('年《ねん》')}${await pImg('cv_nen',60)}</div><div>${R('組《くみ》')}${await pImg('cv_kumi',60)}</div></div><div>${R('名前《なまえ》')}${await pImg('cv_name',80)}</div></div>`);
 
- B.push(BR,H('きまり','kimari'),`<ol class="pl">${RULE_ALL.map(r=>`<li>${R(r)}</li>`).join('')}</ol>`);
+ B.push(SEC('kimari'),BR,H('きまり','kimari'),`<ol class="pl">${RULE_ALL.map(r=>`<li>${R(r)}</li>`).join('')}</ol>`);
  for(const [h,l] of RULE_DET)B.push(`<div class="pblk"><b>${R(h)}</b><ol class="pl">${l.map(x=>`<li>${R(x)}</li>`).join('')}</ol></div>`);
  if(RULE_END)B.push(`<p><b>${R(RULE_END)}</b></p>`);
  B.push(H('全体《ぜんたい》目標《もくひょう》'),`<ol class="pl">${GOALS.map(r=>`<li>${R(r)}</li>`).join('')}</ol>`,`<div class="pblk"><b>${R('個人《こじん》目標《もくひょう》')}</b><div>①</div>${await pImg('goal_me',100)}<div>②</div>${await pImg('goal_me2',100)}</div>`);
- for(const d of DAYS){B.push(BR,H(`日程《にってい》　${d.n}日目《にちめ》　${d.date}`,'nittei'));
+ B.push(SEC('nittei'));for(const d of DAYS){B.push(BR,H(`日程《にってい》　${d.n}日目《にちめ》　${d.date}`,'nittei'));
   for(let i=0;i<d.rows.length;i++){const r=d.rows[i],k=`sc${d.n}_${i}`;B.push(`<div class="psc"><span class="ptm">${esc(r[0])}</span><span>${pMark(R(r[1])).replace(/［トイレ］/g,'<span style="color:#8a94b0"><svg class="wci" viewBox="0 0 24 24" role="img" aria-label="トイレ"><g fill="currentColor"><circle cx="7" cy="4" r="2"/><path d="M5 7.5h4a1 1 0 0 1 1 1V14H8.6v8H5.4v-8H4V8.5a1 1 0 0 1 1-1z"/><circle cx="17" cy="4" r="2"/><path d="M15.4 7.5h3.2l2.2 7.5h-2.3V22h-2.6v-7h-2.3z"/><rect x="11.6" y="3" width="0.8" height="19"/></g></svg></span>')}</span><span class="pdone">${S.c[k]?'<b>できた ✓</b>':''}</span></div>${await pPh('p_'+k)}`);}
   B.push(`<div class="pblk"><b>メモ</b>${await pImg('memo_d'+d.n,110)}</div>`);}
- B.push(BR,H('行《い》く場所《ばしょ》','basho'));
+ B.push(SEC('basho'),BR,H('行《い》く場所《ばしょ》','basho'));
  for(let i=0;i<PLACES.length;i++){const p=PLACES[i];B.push(`<div class="pblk pplace"><h3>${R(p[0])}</h3><div class="psub">${R(p[1])}</div>${p[2].map(x=>`<div>・${R(x)}</div>`).join('')}<b>しらべたこと</b>${await pImg('pl'+i,110)}<b>しゃしん ミッション：${R(p[3]||'')}</b>${await pPh('pp'+i)}</div>`);}
  {let st='';let n=0;for(let i=0;i<PLACES.length;i++){const on=((await iget('ph:pp'+i))||[]).length>0;if(on)n++;st+=`<div class="pst ${on?'on':''}"><span>${on?'⭐':i+1}</span><b>${R(PLACES[i][0])}</b></div>`;}
  B.push(`<div class="pblk"><b>${R('ミッション スタンプ')}　${n} / ${PLACES.length}</b><div class="psts">${st}</div></div>`);}
- B.push(BR,H('USJの回《まわ》り方《かた》　3日目《にちめ》','usj'));{const rows=tmRows(lns(TXT('usj')));rows.forEach((r,i)=>B.push(`<div class="psc"><span class="ptm">${esc(r[0])}</span><span>${pMark(R(r[1]))}</span></div>`));
+ B.push(SEC('usj'),BR,H('USJの回《まわ》り方《かた》　3日目《にちめ》','usj'));{const rows=tmRows(lns(TXT('usj')));rows.forEach((r,i)=>B.push(`<div class="psc"><span class="ptm">${esc(r[0])}</span><span>${pMark(R(r[1]))}</span></div>`));
   B.push(`<div class="pblk">${heads(TXT('usjg')).map(([h,l])=>`<div><b>${R(h)}</b>　${l.map(R).join('　')}</div>`).join('')}</div>`);}
- B.push(BR,H('わたしの USJ','usjme'),...umeRows().map(r=>`<div class="psc"><span class="pck">${S.c[umeKey(r)]?'☑':'☐'}</span><span class="ptm">${esc(r[0])}</span><span>${pMark(R(r[1]))}</span></div>`));
+ B.push(SEC('usjme'),BR,H('わたしの USJ','usjme'),...umeRows().map(r=>`<div class="psc"><span class="pck">${S.c[umeKey(r)]?'☑':'☐'}</span><span class="ptm">${esc(r[0])}</span><span>${pMark(R(r[1]))}</span></div>`));
  {const M=umList();B.push(`<div class="pblk"><b>${R('ミッション')}　${M.filter(([k])=>S.c[k]).length} / ${M.length}</b><div class="pmm">${M.map(([k,m])=>`<div>${S.c[k]?'☑':'☐'} ${R(m)}</div>`).join('')}</div></div>`);}
- B.push(BR,H('飛行機《ひこうき》の座席《ざせき》','zaseki'));for(const [tr,lab] of SEATTR)B.push(`<div class="pblk"><b>${R(lab)}</b><table class="pseat">${Array.from({length:seatN(tr)},(_,r)=>`<tr>${[0,1,'a',2,3].map(c=>c==='a'?'<td class="pa"></td>':`<td>${R(seatVal(tr,r,c))}</td>`).join('')}</tr>`).join('')}</table></div>`);
+ B.push(SEC('zaseki'),BR,H('飛行機《ひこうき》の座席《ざせき》','zaseki'));for(const [tr,lab] of SEATTR)B.push(`<div class="pblk"><b>${R(lab)}</b><table class="pseat">${Array.from({length:seatN(tr)},(_,r)=>`<tr>${[0,1,'a',2,3].map(c=>c==='a'?'<td class="pa"></td>':`<td>${R(seatVal(tr,r,c))}</td>`).join('')}</tr>`).join('')}</table></div>`);
  B.push(`<div class="pblk">${lns(TXT('zasekirule')).map(x=>`<div>・${R(x)}</div>`).join('')}</div>`);
- {const I=lns(TXT('heyainfo'));B.push(H('ホテルの部屋割《へやわ》り','heya'),`<div class="pblk"><b>${R(I[0]||'')}</b>　${R(I[1]||'')}${I.slice(2).map(x=>`<div>${R(x)}</div>`).join('')}</div>`);
+ B.push(SEC('heya'));{const I=lns(TXT('heyainfo'));B.push(H('ホテルの部屋割《へやわ》り','heya'),`<div class="pblk"><b>${R(I[0]||'')}</b>　${R(I[1]||'')}${I.slice(2).map(x=>`<div>${R(x)}</div>`).join('')}</div>`);
   B.push(`<div class="pblk">${Array.from({length:roomN()},(_,i)=>roomVal(i)).filter(v=>v.no||v.nm.some(Boolean)).map(v=>`<div><b>${R(v.no)}</b>　${v.nm.filter(Boolean).map(R).join('　')}</div>`).join('')}</div>`);}
- B.push(BR,H('持《も》ち物《もの》','mochimono'),`<div>${MOCHI.map(m=>m.h!=null?`<h3 style="margin-top:10px">${R(m.h)}</h3>`:`<div class="psc"><span>${S.c['mm'+m.i]?'☑':'☐'}</span><span>${R(m.t)}</span><span class="psub">${R(m.m)}</span></div>`).join('')}</div>`);
- for(let d=1;d<=4;d++){B.push(BR,H(`振《ふ》り返《かえ》り　${d}日目《にちめ》`,'furikaeri'),`<div class="pmm">${FURI[d-1].map((m,i)=>`<div>${R(m)}（${S.c[`fr${d}_${i}`]?'〇':'　'}）</div>`).join('')}</div>`,(S.f['feel'+d]!=null&&S.f['feel'+d]!==''&&KIMOCHI[+S.f['feel'+d]]?`<div class="pblk"><b>${R('きょうの きもち')}</b>　<span style="font-size:30px">${KIMOCHI[+S.f['feel'+d]][0]}</span> ${KIMOCHI[+S.f['feel'+d]][1]}</div>`:''),`<div class="pblk"><b>${R('思《おも》い出《で》や感想《かんそう》')}</b>${await pImg('fk'+d,260)}</div>`,await pPh('fp'+d));}
- const c=kzCalc();B.push(BR,H('こづかい帳《ちょう》','kozukai'),`<div class="pblk">${R('もってきたお金《かね》')}：${yen(num(S.f.kz_start))}</div>`);
+ B.push(SEC('mochimono'),BR,H('持《も》ち物《もの》','mochimono'),`<div>${MOCHI.map(m=>m.h!=null?`<h3 style="margin-top:10px">${R(m.h)}</h3>`:`<div class="psc"><span>${S.c['mm'+m.i]?'☑':'☐'}</span><span>${R(m.t)}</span><span class="psub">${R(m.m)}</span></div>`).join('')}</div>`);
+ B.push(SEC('furikaeri'));for(let d=1;d<=4;d++){B.push(BR,H(`振《ふ》り返《かえ》り　${d}日目《にちめ》`,'furikaeri'),`<div class="pmm">${FURI[d-1].map((m,i)=>`<div>${R(m)}（${S.c[`fr${d}_${i}`]?'〇':'　'}）</div>`).join('')}</div>`,(S.f['feel'+d]!=null&&S.f['feel'+d]!==''&&KIMOCHI[+S.f['feel'+d]]?`<div class="pblk"><b>${R('きょうの きもち')}</b>　<span style="font-size:30px">${KIMOCHI[+S.f['feel'+d]][0]}</span> ${KIMOCHI[+S.f['feel'+d]][1]}</div>`:''),`<div class="pblk"><b>${R('思《おも》い出《で》や感想《かんそう》')}</b>${await pImg('fk'+d,260)}</div>`,await pPh('fp'+d));}
+ B.push(SEC('kozukai'));const c=kzCalc();B.push(BR,H('こづかい帳《ちょう》','kozukai'),`<div class="pblk">${R('もってきたお金《かね》')}：${yen(num(S.f.kz_start))}</div>`);
  for(let d=1;d<=4;d++){let rows='';for(let r=0;r<kzN(d);r++){const a=num(S.f[`kz${d}_${r}_a`]);rows+=`<tr><td>${await pImg(`kz${d}_${r}_n`,44)}</td><td class="pn">${a?yen(a):''}</td><td class="pn">${c[`${d}_${r}`]!=null?yen(c[`${d}_${r}`]):''}</td></tr>`;}
   B.push(`<div class="pblk"><b>${d}日目</b><table class="pkz"><tr><th>${R('品代《しなだい》')}</th><th>${R('支払《しはらい》金額《きんがく》')}</th><th>${R('残高《ざんだか》')}</th></tr>${rows}</table><div>${R('小計《しょうけい》')} ${yen(c['s'+d])}　${R('残《のこ》り')} ${yen(c['b'+d])}</div></div>`,await pPh('rc'+d));}
- B.push(BR,H('出発式《しゅっぱつしき》・帰校式《きこうしき》','shiki'));
+ B.push(SEC('shiki'),BR,H('出発式《しゅっぱつしき》・帰校式《きこうしき》','shiki'));
  for(const [t,id,mc,items] of SHIKI){let li='';for(let i=0;i<items.length;i++)li+=`<div class="psc"><span>${i+1}　${R(items[i][0])}</span><span style="width:220px">${await pImg(`sk_${id}_${i}`,44,items[i][1])}</span></div>`;
   B.push(`<div class="pblk"><h3>${R(t)}</h3><div class="psc"><span>${R('司会《しかい》')}</span><span style="width:220px">${await pImg('sk_'+id+'_mc',44,mc)}</span></div>${li}</div>`);}
  B.push(`<div class="pblk"><b>${R('感想《かんそう》発表《はっぴょう》の メモ')}</b>${await pImg('sk_kanso',160)}</div>`);
- B.push(BR,H('緊急《きんきゅう》連絡先《れんらくさき》','renraku'));for(const [a,l] of TELS)B.push(`<div class="pblk"><b>${R(a)}</b>${l.map(x=>`<div>${R(x[0])}　${R(x[1])}　${x[2]?'TEL '+esc(x[2]):''}</div>`).join('')}</div>`);
+ B.push(SEC('renraku'),BR,H('緊急《きんきゅう》連絡先《れんらくさき》','renraku'));for(const [a,l] of TELS)B.push(`<div class="pblk"><b>${R(a)}</b>${l.map(x=>`<div>${R(x[0])}　${R(x[1])}　${x[2]?'TEL '+esc(x[2]):''}</div>`).join('')}</div>`);
  return B;}
 async function makePDF(btn,msg){const dl=window.claude?.use?await window.claude.use('downloads'):null;
  btn.disabled=true;msg.textContent='じゅんび中…';
  try{if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   const box=document.createElement('div');box.id='pr';document.body.appendChild(box);
-  const B=await printBlocks();let page;const np=()=>{page=document.createElement('div');page.className='pp';box.appendChild(page);};np();
+  const sel=prSel();let cur='';const B=(await printBlocks()).filter(b=>{const m=typeof b==='string'&&b.match(/^<!--sec:(\w+)-->$/);if(m){cur=m[1];return false;}return b==='<!--page-->'||sel.includes(cur);});let page;const np=()=>{page=document.createElement('div');page.className='pp';box.appendChild(page);};np();
   for(const b of B){if(b==='<!--page-->'){if(page.children.length)np();continue;}if(!b)continue;const w=document.createElement('div');w.innerHTML=b;page.appendChild(w);
    await Promise.all([...w.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;})));
    if(page.scrollHeight>page.clientHeight+1&&page.children.length>1){page.removeChild(w);np();page.appendChild(w);}}
-  const ps=[...box.children];ps.forEach((pg,i)=>{if(!i)return;const f=document.createElement('div');f.className='pfoot';f.innerHTML=`<span>${R('修学《しゅうがく》旅行《りょこう》のしおり')}</span><b>${i+1}</b>`;pg.appendChild(f);});
+  const ps=[...box.children];ps.forEach((pg,i)=>{if(!i&&sel.includes('hyoushi'))return;const f=document.createElement('div');f.className='pfoot';f.innerHTML=`<span>${R('修学《しゅうがく》旅行《りょこう》のしおり')}</span><b>${i+1}</b>`;pg.appendChild(f);});
   const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});const imgs=[];
   for(let i=0;i<ps.length;i++){msg.textContent=`PDFを つくっています（${i+1}/${ps.length}ページ）`;const cv=await html2canvas(ps[i],{scale:1.6,backgroundColor:'#ffffff',logging:false});const u=cv.toDataURL('image/jpeg',.85);imgs.push(u);if(i)pdf.addPage();pdf.addImage(u,'JPEG',0,0,210,297);}
   box.remove();msg.textContent='できました。画面で たしかめてください。';
@@ -1421,7 +1425,8 @@ app.addEventListener('click',e=>{const t=e.target.closest('button,.hw');if(!t)re
   const k=t.dataset.del;if(k==='top'&&S.f.heropos){S.f.heropos.splice(+t.dataset.i,1);save();}iget('ph:'+k).then(a=>{a=a||[];a.splice(+t.dataset.i,1);return iset('ph:'+k,a);}).then(()=>drawThumbs($(`[data-th="${k}"]`)));return;}
  if(t.hasAttribute('data-kzadd')){S.f['kzn'+day]=kzN(day)+1;save();const y=scrollY;route();scrollTo(0,y);return;}
  if(t.hasAttribute('data-kzdel')){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='もういちど 押すと けします';return;}const n=kzN(day)-1;const r=n;delete S.f[`kz${day}_${r}_a`];delete S.f[`kz${day}_${r}_n`];iset('hw:'+`kz${day}_${r}_a`,null);iset('hw:'+`kz${day}_${r}_n`,null);S.f['kzn'+day]=n;save();const y=scrollY;route();scrollTo(0,y);return;}
- if(t.id==='mkpdf'){makePDF(t,$('#pdfmsg'));return;}
+ if(t.dataset.prall!=null){S.f.prsel=t.dataset.prall==='1'?PSEC.map(x=>x[0]):[];save();document.querySelectorAll('[data-prsel]').forEach(c=>c.checked=t.dataset.prall==='1');return;}
+ if(t.id==='mkpdf'){if(!S.f.prsel||S.f.prsel.length){makePDF(t,$('#pdfmsg'));}else $('#pdfmsg').textContent='ページを 1つ以上 えらんでください';return;}
  if(t.id==='tmode'){return;}
  if(t.hasAttribute('data-tmoff')){S.t=false;kkOK=false;save();route();return;}
  if(t.dataset.esave){S.content=S.content||{};$$('[data-ed]').forEach(ta=>{const k=ta.dataset.ed;if(ta.value.trim()===DEF[k].trim())delete S.content[k];else S.content[k]=ta.value;});save();route();return;}
@@ -1458,7 +1463,7 @@ app.addEventListener('input',e=>{const t=e.target;if(t.dataset.kk){S.kk=S.kk||{}
  if(t.dataset.n){const v=t.inputMode==='numeric'?t.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,''):t.value;if(v!==t.value)t.value=v;S.f[t.dataset.n]=v;save();if(t.dataset.n.startsWith('kz'))kzRefresh();}
 });
 function kzRefresh(){const c=kzCalc();$$('[data-b]').forEach(td=>{const v=c[td.dataset.b];td.textContent=v!=null?yen(v):'';});const s=$('[data-s]'),r=$('[data-r]');if(s){s.textContent=yen(c['s'+day]);r.textContent=yen(c['b'+day]);}}
-app.addEventListener('change',async e=>{const t=e.target;if(t.tagName==='SELECT'&&t.dataset.kk){S.kk.n=S.kk.n||{};S.kk.n[t.dataset.kk]=t.value;save();return;}if(t.dataset.kktel){t.value=fmtTel(t.value);S.kk.n[t.dataset.kk]=t.value;save();return;}if(t.id==='kkin'&&t.files.length){try{const o=JSON.parse(await t.files[0].text());if(o.app!=='shiori-kenkou')throw 0;S.kk=S.kk||{};o.own=1;S.kk.d=o;save();route();}catch(_){alert0('健康・服薬の ファイルでは ありません。');}t.value='';return;}if(t.dataset.room){S.f['room_'+t.dataset.room]=t.value.trim();save();return;}if(t.dataset.seat){S.f['seat_'+t.dataset.seat]=t.value.trim();save();return;}if(t.dataset.umt!=null||t.dataset.umx!=null){const rows=umeRows();const i=+(t.dataset.umt??t.dataset.umx);if(rows[i]){if(t.dataset.umt!=null)rows[i][0]=t.value.trim().replace('：',':');else rows[i][1]=t.value.trim()||'　';umeSave(rows);}return;}if(t.dataset.kzpick){if(t.value){S.f[t.dataset.kzpick]=t.value;save();const y=scrollY;route();scrollTo(0,y);}return;}if(t.dataset.omprice!=null){const L=lns(TXT('omiyage'));const i=+t.dataset.omprice;const a=(L[i]||'').split('／');while(a.length<4)a.push('');a[3]=String(Math.max(0,Math.round(+t.value||0)));L[i]=a.join('／');S.content=S.content||{};S.content.omiyage=L.join('\n');save();const y=scrollY;route();scrollTo(0,y);return;}if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
+app.addEventListener('change',async e=>{const t=e.target;if(t.dataset.prsel){S.f.prsel=[...document.querySelectorAll('[data-prsel]')].filter(c=>c.checked).map(c=>c.dataset.prsel);save();return;}if(t.tagName==='SELECT'&&t.dataset.kk){S.kk.n=S.kk.n||{};S.kk.n[t.dataset.kk]=t.value;save();return;}if(t.dataset.kktel){t.value=fmtTel(t.value);S.kk.n[t.dataset.kk]=t.value;save();return;}if(t.id==='kkin'&&t.files.length){try{const o=JSON.parse(await t.files[0].text());if(o.app!=='shiori-kenkou')throw 0;S.kk=S.kk||{};o.own=1;S.kk.d=o;save();route();}catch(_){alert0('健康・服薬の ファイルでは ありません。');}t.value='';return;}if(t.dataset.room){S.f['room_'+t.dataset.room]=t.value.trim();save();return;}if(t.dataset.seat){S.f['seat_'+t.dataset.seat]=t.value.trim();save();return;}if(t.dataset.umt!=null||t.dataset.umx!=null){const rows=umeRows();const i=+(t.dataset.umt??t.dataset.umx);if(rows[i]){if(t.dataset.umt!=null)rows[i][0]=t.value.trim().replace('：',':');else rows[i][1]=t.value.trim()||'　';umeSave(rows);}return;}if(t.dataset.kzpick){if(t.value){S.f[t.dataset.kzpick]=t.value;save();const y=scrollY;route();scrollTo(0,y);}return;}if(t.dataset.omprice!=null){const L=lns(TXT('omiyage'));const i=+t.dataset.omprice;const a=(L[i]||'').split('／');while(a.length<4)a.push('');a[3]=String(Math.max(0,Math.round(+t.value||0)));L[i]=a.join('／');S.content=S.content||{};S.content.omiyage=L.join('\n');save();const y=scrollY;route();scrollTo(0,y);return;}if(t.id==='bkin'&&t.files.length){await backupIn(t.files[0],$('#bkmsg'));t.value='';return;}if(!t.dataset.ph||!t.files.length)return;const k=t.dataset.ph;const a=(await iget('ph:'+k))||[];
  const fs=[...t.files];t.value='';let n=0,ok=true;for(const f of fs){note('しゃしんを ほぞん しています…（'+(n+1)+'/'+fs.length+'）');try{a.push(await shrink(f,/^pg_/.test(k)?2200:1000));}catch(err){warn('この 写真は 読みこめませんでした。べつの 写真で ためしてください。');continue;}if(!(await iset('ph:'+k,a))){ok=false;break;}n++;drawThumbs($(`[data-th="${k}"]`));}const chk=(await iget('ph:'+k))||[];if(ok&&n&&chk.length>=a.length)note('✓ しゃしんを ほぞん しました');else if(n||!ok)warn('しゃしんが ほぞん できなかったかも しれません。もう一度 ためしてください。');drawThumbs($(`[data-th="${k}"]`));});
 document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.pgwrap .bigph img');if(!im)return;const z=document.createElement('div');z.id='pgzoom';z.innerHTML=`<img alt="" src="${im.src}"><button type="button">✕ とじる</button>`;z.querySelector('button').onclick=()=>z.remove();document.body.appendChild(z);});
 function shrink(f,m0){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const m=m0||1000,sc=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',m>1000?.85:.7));};im.onerror=rej;im.src=u;});}
