@@ -400,7 +400,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/14 10:44';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/14 10:56';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -1112,7 +1112,7 @@ V.kozukai=()=>{const c=kzCalc();return `<div class="sec panel"><h3>${R('もっ�
  <p class="note">${R('※必《かなら》ず 財布《さいふ》に入《はい》っているお金《かね》と同《おな》じになるか チェックする。')}</p>${lns(TXT('kzrec')||'').map(x=>x.split(/[／\/]/)).filter(x=>String(x[0]).trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248))==String(day)&&/^[★☆]/.test((x[1]||'').trim())).map(x=>`<div class="kzok">✅ ${R(x.slice(1).join('／').trim().replace(/^[★☆]\s*/,''))}</div>`).join('')}</div>
  <div class="sec"><h3>${R('買《か》い物《もの》したときのレシートを 貼《は》ろう')}</h3>${PH('rc'+day,'レシートの しゃしんを えらぶ')}</div>`;};
 V.shiki=()=>SHIKI.map(([t,id,mc,items])=>`<div class="sec panel"><h3>${R(t)}</h3><div style="max-width:420px">${HW('sk_'+id+'_mc',4,1,'司会《しかい》','',mc)}</div>
- <ol class="plain prog">${items.map((x,i)=>`<li><span>${i+1}　${R(x[0])}</span>${HW(`sk_${id}_${i}`,4,1,'','',x[1])}</li>`).join('')}</ol></div>`).join('')+`<div class="sec">${HW('sk_kanso',1.8,5,'感想《かんそう》発表《はっぴょう》の メモ')}</div>`;
+ <ol class="plain prog">${items.map((x,i)=>`<li><span>${i+1}　${R(x[0])}</span>${HW(`sk_${id}_${i}`,4,1,'','',x[1])}</li>`).join('')}</ol></div>`).join('')+`<div class="sec">${HW('sk_kanso',1.8,5,'目標《もくひょう》の 振《ふ》り返《かえ》り（個人《こじん》目標《もくひょう》①②は できたかな）')}</div>`;
 V.renraku=()=>`<div class="sec"><h3>${R('緊急《きんきゅう》連絡先《れんらくさき》')}</h3>${TELS.map(([a,l])=>`<div class="area">${R(a)}</div>${l.map(x=>`<div class="tel"><div><b>${R(x[0])}</b><br><span class="addr">${R(x[1])}</span></div><div class="num">${x[2]?`<a href="tel:${esc(x[2].replace(/[^0-9+]/g,''))}">TEL ${esc(x[2])}</a>`:'TEL：'}</div></div>`).join('')}`).join('')}</div>`;
 
 function editPanel(h){const L=EDIT[h]||[];if(!L.length)return '';
@@ -1216,7 +1216,7 @@ async function printBlocks(){loadContent();const B=[];let HID='hyoushi';const H=
  B.push(SEC('shiki'),BR,H('出発式《しゅっぱつしき》・帰校式《きこうしき》','shiki'));
  for(const [t,id,mc,items] of SHIKI){let li='';for(let i=0;i<items.length;i++)li+=`<div class="psc"><span>${i+1}　${R(items[i][0])}</span><span style="width:220px">${await pImg(`sk_${id}_${i}`,44,items[i][1])}</span></div>`;
   B.push(`<div class="pblk"><h3>${R(t)}</h3><div class="psc"><span>${R('司会《しかい》')}</span><span style="width:220px">${await pImg('sk_'+id+'_mc',44,mc)}</span></div>${li}</div>`);}
- B.push(`<div class="pblk"><b>${R('感想《かんそう》発表《はっぴょう》の メモ')}</b>${await pImg('sk_kanso',160)}</div>`);
+ B.push(`<div class="pblk"><b>${R('目標《もくひょう》の 振《ふ》り返《かえ》り')}</b>${await pImg('sk_kanso',160)}</div>`);
  B.push(SEC('tegami'),BR,H('添乗員《てんじょういん》さんへの お礼《れい》の 手紙《てがみ》','tegami'),`<div class="pblk">${await pImg('tg_to',60,'たんのさんへ')}${await pImg('tg_body',420)}<div style="text-align:right">${await pImg('tg_from',60)}</div></div>`,await pPh('tegami'));
  B.push(SEC('renraku'),BR,H('緊急《きんきゅう》連絡先《れんらくさき》','renraku'));for(const [a,l] of TELS)B.push(`<div class="pblk"><b>${R(a)}</b>${l.map(x=>`<div>${R(x[0])}　${R(x[1])}　${x[2]?'TEL '+esc(x[2]):''}</div>`).join('')}</div>`);
  return B;}
