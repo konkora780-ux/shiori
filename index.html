@@ -246,7 +246,7 @@ body.tmode .kzin{display:none}
 .stamp.pop .sc{animation:stp .9s ease}
 @keyframes stp{0%{transform:scale(2.2) rotate(-30deg);opacity:0}60%{transform:scale(.9) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
 @media (prefers-reduced-motion:reduce){.stamp.pop .sc{animation:none}}
-.psts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.pst{width:118px;text-align:center;font-size:13px;line-height:1.5}.pst b{display:block;width:118px}.pst span{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 4px;border-radius:50%;border:3px dashed #c3cbd9;color:#9aa6bd;font-size:24px;font-weight:800}.pst.on span{border:4px double #e8455a;color:#e8455a}
+.psts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.pst{width:118px;text-align:center;font-size:13px;line-height:1.5}.pst b{display:block;width:118px}.pst>span{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 4px;border-radius:50%;border:3px dashed #c3cbd9;color:#9aa6bd;font-size:24px;font-weight:800}.pst.on>span{border:4px double #e8455a;color:#e8455a}
 .showbtn{display:block;width:100%;margin:0 0 14px;border:3px solid #5b3fd6;background:#f3f0ff;color:#3b2a9a;border-radius:16px;padding:12px;font-size:20px;font-weight:700}
 #sh{position:fixed;inset:0;z-index:85;background:#fff;color:#18213a;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #sh .sh-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:2vh 3vw;overflow:hidden}
@@ -400,7 +400,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/14 10:21';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/14 10:33';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -1102,7 +1102,7 @@ function kzSeed(){if(!S||!S.f||!TXT('kzrec'))return;const done=S.f._kzs=S.f._kzs
   let have=0;for(let r=0;r<N;r++)if(S.f[`kz${d}_${r}_n`]===n)have++;if(have>=q)continue;let r=0;while(r<N&&(S.f[`kz${d}_${r}_n`]||S.f[`kz${d}_${r}_a`]))r++;S.f[`kz${d}_${r}_n`]=n;S.f[`kz${d}_${r}_a`]=a;if(r>=N)S.f['kzn'+d]=r+1;}
  if(ch)save();}
 const kzN=d=>Math.max(1,+(S.f['kzn'+d]||1));const num=v=>+String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'')||0;
-function kzCalc(){let bal=num(S.f.kz_start);const out={};for(let d=1;d<=4;d++){let sub=0;for(let r=0;r<kzN(d);r++){const a=num(S.f[`kz${d}_${r}_a`]);if(a){sub+=a;bal-=a;out[`${d}_${r}`]=bal;}}out['s'+d]=sub;out['b'+d]=bal;}return out;}
+function kzCalc(){let bal=num(S.f.kz_start);const out={};for(let d=1;d<=4;d++){let sub=0;for(let r=0;r<kzN(d);r++){const a=num(S.f[`kz${d}_${r}_a`]);if(a||String(S.f[`kz${d}_${r}_a`]??'').trim()!==''){sub+=a;bal-=a;out[`${d}_${r}`]=bal;}}out['s'+d]=sub;out['b'+d]=bal;}return out;}
 V.kozukai=()=>{const c=kzCalc();return `<div class="sec panel"><h3>${R('もってきたお金《かね》')}</h3><div style="max-width:420px"><input class="kzin" type="text" inputmode="numeric" pattern="[0-9]*" data-t="kz_start" value="${esc(S.f.kz_start||'')}" placeholder="数字で 入れる" aria-label="金額（数字）">${HW('kz_start',4,1,'','金額《きんがく》（数字《すうじ》）')}</div>円</div>
  <div class="days">${DAYS.map(x=>`<button data-day="${x.n}" aria-pressed="${x.n===day}">${x.n}日目<small>${x.date}</small></button>`).join('')}</div>
  <div class="sec"><h3>${R('こづかい帳《ちょう》')}　${day}日目</h3><p>${R('レシートごとに 買《か》った物《もの》・食《た》べた物《もの》を 書《か》く。→ レシートを見《み》て、使《つか》ったお金《かね》を 書《か》く。→ 残《のこ》りは じどうで 計算《けいさん》します。')}</p>
@@ -1208,10 +1208,10 @@ async function printBlocks(){loadContent();const B=[];let HID='hyoushi';const H=
  B.push(`<div class="pblk">${lns(TXT('zasekirule')).map(x=>`<div>・${R(x)}</div>`).join('')}</div>`);
  B.push(SEC('heya'));{const I=lns(TXT('heyainfo'));B.push(H('ホテルの部屋割《へやわ》り','heya'),`<div class="pblk"><b>${R(I[0]||'')}</b>　${R(I[1]||'')}${I.slice(2).map(x=>`<div>${R(x)}</div>`).join('')}</div>`);
   B.push(`<div class="pblk">${Array.from({length:roomN()},(_,i)=>roomVal(i)).filter(v=>v.no||v.nm.some(Boolean)).map(v=>`<div><b>${R(v.no)}</b>　${v.nm.filter(Boolean).map(R).join('　')}</div>`).join('')}</div>`);}
- B.push(SEC('mochimono'),BR,H('持《も》ち物《もの》','mochimono'),`<div>${MOCHI.map(m=>m.h!=null?`<h3 style="margin-top:10px">${R(m.h)}</h3>`:`<div class="psc"><span>${S.c['mm'+m.i]?'☑':'☐'}</span><span>${R(m.t)}</span><span class="psub">${R(m.m)}</span></div>`).join('')}</div>`);
+ B.push(SEC('mochimono'),BR,H('持《も》ち物《もの》','mochimono'),...MOCHI.map(m=>m.h!=null?`<h3 style="margin-top:10px">${R(m.h)}</h3>`:`<div class="psc"><span>${S.c['mm'+m.i]?'☑':'☐'}</span><span>${R(m.t)}</span><span class="psub">${R(m.m)}</span></div>`));
  B.push(SEC('furikaeri'));for(let d=1;d<=4;d++){B.push(BR,H(`振《ふ》り返《かえ》り　${d}日目《にちめ》`,'furikaeri'),`<div class="pmm">${FURI[d-1].map((m,i)=>`<div>${R(m)}（${S.c[`fr${d}_${i}`]?'〇':'　'}）</div>`).join('')}</div>`,(S.f['feel'+d]!=null&&S.f['feel'+d]!==''&&KIMOCHI[+S.f['feel'+d]]?`<div class="pblk"><b>${R('きょうの きもち')}</b>　<span style="font-size:30px">${KIMOCHI[+S.f['feel'+d]][0]}</span> ${KIMOCHI[+S.f['feel'+d]][1]}</div>`:''),`<div class="pblk"><b>${R('思《おも》い出《で》や感想《かんそう》')}</b>${await pImg('fk'+d,260)}</div>`,await pPh('fp'+d));}
  B.push(SEC('kozukai'));const c=kzCalc();B.push(BR,H('こづかい帳《ちょう》','kozukai'),`<div class="pblk">${R('もってきたお金《かね》')}：${yen(num(S.f.kz_start))}</div>`);
- for(let d=1;d<=4;d++){let rows='';for(let r=0;r<kzN(d);r++){const a=num(S.f[`kz${d}_${r}_a`]);rows+=`<tr><td>${await pImg(`kz${d}_${r}_n`,44)}</td><td class="pn">${a?yen(a):''}</td><td class="pn">${c[`${d}_${r}`]!=null?yen(c[`${d}_${r}`]):''}</td></tr>`;}
+ for(let d=1;d<=4;d++){let rows='';for(let r=0;r<kzN(d);r++){const a=num(S.f[`kz${d}_${r}_a`]);rows+=`<tr><td>${await pImg(`kz${d}_${r}_n`,44)}</td><td class="pn">${a||String(S.f[`kz${d}_${r}_a`]??'').trim()!==''?yen(a):''}</td><td class="pn">${c[`${d}_${r}`]!=null?yen(c[`${d}_${r}`]):''}</td></tr>`;}
   B.push(`<div class="pblk"><b>${d}日目</b><table class="pkz"><tr><th>${R('品代《しなだい》')}</th><th>${R('支払《しはらい》金額《きんがく》')}</th><th>${R('残高《ざんだか》')}</th></tr>${rows}</table><div>${R('小計《しょうけい》')} ${yen(c['s'+d])}　${R('残《のこ》り')} ${yen(c['b'+d])}</div></div>`,await pPh('rc'+d));}
  B.push(SEC('shiki'),BR,H('出発式《しゅっぱつしき》・帰校式《きこうしき》','shiki'));
  for(const [t,id,mc,items] of SHIKI){let li='';for(let i=0;i<items.length;i++)li+=`<div class="psc"><span>${i+1}　${R(items[i][0])}</span><span style="width:220px">${await pImg(`sk_${id}_${i}`,44,items[i][1])}</span></div>`;
