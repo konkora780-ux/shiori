@@ -225,6 +225,7 @@ body.tmode .kbt[data-t]{display:block!important;border-color:#5b3fd6;border-styl
 .bar .tsm{margin:0 0 0 auto!important;font-size:13px!important;padding:6px 10px!important;width:auto!important;opacity:.75}
 #warn{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;max-width:min(92vw,640px);background:#fff3f4;color:#8a1324;border:2px solid #e8455a;border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:0 4px 16px #0002}
 /* kz */.kzok{margin-top:10px;background:#ebfbee;border:2px solid #40c057;color:#2b8a3e;border-radius:12px;padding:10px 14px;font-weight:800;font-size:19px}
+.b3{display:grid;grid-template-columns:44px 1fr 220px;gap:12px;align-items:start;border:4px solid #d6336c;border-radius:16px;padding:12px;margin:12px 0;background:#fff}.b3n{width:40px;height:40px;border-radius:50%;background:#d6336c;color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px}.b3p .thumbs img{max-width:100%}@media(max-width:700px){.b3{grid-template-columns:36px 1fr}.b3p{grid-column:2}}
 #note{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:#ebfbee;color:#2b8a3e;border:2px solid #40c057;border-radius:12px;padding:10px 18px;font-weight:800;font-size:18px;box-shadow:0 4px 16px #0002}#note[hidden]{display:none}
 .nospeech .say,.nospeech #rd .rds{display:none!important}
 .kzin,.kz .kzin{display:block;width:100%!important;max-width:none!important;margin:0 0 6px;font:inherit;font-size:20px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -400,7 +401,7 @@ async function iset(k,v){mem[k]=v;const d=await db();if(!d){warn(NODB);return fa
    ================================================================ */
 const VERSION='2026年11月30日版（1文字ずつ書く・印刷のかくにん画面）';
 if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')document.documentElement.classList.add('nospeech');
-const UPDATED='2026/12/14 10:56';  // 右下に出る 更新日時。更新のたびに書きかえる
+const UPDATED='2026/12/14 11:04';  // 右下に出る 更新日時。更新のたびに書きかえる
 /* 各ページの内容（先生モードの「内容を編集」と同じ書き方です）
    ・1行に1項目。日程は「時刻 内容」、時刻なしの行は先頭に時刻を書かない
    ・■ではじまる行は見出し　・／ で区切ると 項目／名前 のように分けられます
@@ -907,6 +908,7 @@ const PAGES=[
  ['furikaeri','振《ふ》り返《かえ》り','star','#f0732a'],
  ['kozukai','こづかい帳《ちょう》','yen','#2f9e44'],
  ['shiki','出発式《しゅっぱつしき》・帰校式《きこうしき》','flag','#c2367a'],
+ ['best3','思《おも》い出《で》ベスト3','star','#d6336c'],
  ['renraku','緊急《きんきゅう》連絡先《れんらくさき》','tel','#5b6478']
 ];
 
@@ -1113,6 +1115,7 @@ V.kozukai=()=>{const c=kzCalc();return `<div class="sec panel"><h3>${R('もっ�
  <div class="sec"><h3>${R('買《か》い物《もの》したときのレシートを 貼《は》ろう')}</h3>${PH('rc'+day,'レシートの しゃしんを えらぶ')}</div>`;};
 V.shiki=()=>SHIKI.map(([t,id,mc,items])=>`<div class="sec panel"><h3>${R(t)}</h3><div style="max-width:420px">${HW('sk_'+id+'_mc',4,1,'司会《しかい》','',mc)}</div>
  <ol class="plain prog">${items.map((x,i)=>`<li><span>${i+1}　${R(x[0])}</span>${HW(`sk_${id}_${i}`,4,1,'','',x[1])}</li>`).join('')}</ol></div>`).join('')+`<div class="sec">${HW('sk_kanso',1.8,5,'目標《もくひょう》の 振《ふ》り返《かえ》り（個人《こじん》目標《もくひょう》①②は できたかな）')}</div>`;
+V.best3=()=>`<p class="pgtip">${R('いちばん 楽《たの》しかった 思《おも》い出《で》を 3つ 書《か》こう。写真《しゃしん》も 入《い》れよう')}</p>`+[0,1,2].map(i=>`<div class="b3"><div class="b3n">${i+1}</div><div class="b3w">${HW('b3_'+i,2.6,2,'')}</div><div class="b3p"><div class="hwlab">${R('写真《しゃしん》')}</div>${PH('b3_'+i,'しゃしんを えらぶ')}</div></div>`).join('');
 V.renraku=()=>`<div class="sec"><h3>${R('緊急《きんきゅう》連絡先《れんらくさき》')}</h3>${TELS.map(([a,l])=>`<div class="area">${R(a)}</div>${l.map(x=>`<div class="tel"><div><b>${R(x[0])}</b><br><span class="addr">${R(x[1])}</span></div><div class="num">${x[2]?`<a href="tel:${esc(x[2].replace(/[^0-9+]/g,''))}">TEL ${esc(x[2])}</a>`:'TEL：'}</div></div>`).join('')}`).join('')}</div>`;
 
 function editPanel(h){const L=EDIT[h]||[];if(!L.length)return '';
@@ -1183,7 +1186,7 @@ async function pPage(k,t,id){const a=(await iget('ph:'+k))||[];return a.length?[
 function pH(id,t){const g=PAGES.find(x=>x[0]===id)||EXTRA.find(x=>x[0]===id)||['','','cover','#1f6fe0'];const fg=g[4]===1?'#3a2a00':'#ffffff';
  return `<h2 class="ph2" style="background:${g[3]};color:${fg}"><span class="pic">${pIcon(IC[g[2]],fg)}</span><span>${R(t)}</span></h2>`;}
 const SEC=id=>'<!--sec:'+id+'-->';
-const PSEC=[['hyoushi','表紙'],['kimari','きまり・目標'],['nittei','日程'],['basho','行く場所'],['usj','USJの回り方'],['usjme','わたしのUSJ'],['zaseki','座席'],['heya','部屋割り'],['mochimono','持ち物'],['furikaeri','振り返り'],['kozukai','こづかい帳'],['shiki','出発式・帰校式'],['renraku','緊急連絡先'],['tegami','お礼の手紙']];
+const PSEC=[['hyoushi','表紙'],['kimari','きまり・目標'],['nittei','日程'],['basho','行く場所'],['usj','USJの回り方'],['usjme','わたしのUSJ'],['zaseki','座席'],['heya','部屋割り'],['mochimono','持ち物'],['furikaeri','振り返り'],['kozukai','こづかい帳'],['shiki','出発式・帰校式'],['best3','思い出ベスト3'],['renraku','緊急連絡先'],['tegami','お礼の手紙']];
 const prSel=()=>{const v=S.f.prsel;return Array.isArray(v)?v:PSEC.map(x=>x[0]);};
 async function printBlocks(){loadContent();const B=[];let HID='hyoushi';const H=(t,id)=>{if(id)HID=id;return pH(HID,t);};const BR='<!--page-->';
  B.push(SEC('hyoushi'),`<div class="pcover"><div class="phero">${skyline()}<div class="pht"><h1>${R('修学《しゅうがく》旅行《りょこう》のしおり')}</h1><p>${R(HY[0]||'')}</p></div></div><div class="pdest"><div class="pdb">${R('学校《がっこう》')}</div><b>→</b><div class="pdb">${R(HY[1]||'')}</div></div><div class="pdate">${R(HY[2]||'')}</div>
@@ -1217,6 +1220,7 @@ async function printBlocks(){loadContent();const B=[];let HID='hyoushi';const H=
  for(const [t,id,mc,items] of SHIKI){let li='';for(let i=0;i<items.length;i++)li+=`<div class="psc"><span>${i+1}　${R(items[i][0])}</span><span style="width:220px">${await pImg(`sk_${id}_${i}`,44,items[i][1])}</span></div>`;
   B.push(`<div class="pblk"><h3>${R(t)}</h3><div class="psc"><span>${R('司会《しかい》')}</span><span style="width:220px">${await pImg('sk_'+id+'_mc',44,mc)}</span></div>${li}</div>`);}
  B.push(`<div class="pblk"><b>${R('目標《もくひょう》の 振《ふ》り返《かえ》り')}</b>${await pImg('sk_kanso',160)}</div>`);
+ B.push(SEC('best3'),BR,H('☆思《おも》い出《で》ベスト3☆','best3'));for(let i=0;i<3;i++){const a=(await iget('ph:b3_'+i))||[];B.push(`<div style="display:flex;gap:12px;border:3px solid #d6336c;border-radius:12px;padding:10px;margin:8px 0;height:250px;box-sizing:border-box"><b style="color:#d6336c;font-size:20px">${i+1}</b><div style="flex:1">${await pImg('b3_'+i,226)}</div><div style="width:150px;border:1px solid #999;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12px;color:#888">${a.length?`<img src="${a[0]}" style="max-width:100%;max-height:224px">`:'写真'}</div></div>`);}
  B.push(SEC('tegami'),BR,H('添乗員《てんじょういん》さんへの お礼《れい》の 手紙《てがみ》','tegami'),`<div class="pblk">${await pImg('tg_to',60,'たんのさんへ')}${await pImg('tg_body',420)}<div style="text-align:right">${await pImg('tg_from',60)}</div></div>`,await pPh('tegami'));
  B.push(SEC('renraku'),BR,H('緊急《きんきゅう》連絡先《れんらくさき》','renraku'));for(const [a,l] of TELS)B.push(`<div class="pblk"><b>${R(a)}</b>${l.map(x=>`<div>${R(x[0])}　${R(x[1])}　${x[2]?'TEL '+esc(x[2]):''}</div>`).join('')}</div>`);
  return B;}
